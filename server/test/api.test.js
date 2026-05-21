@@ -108,6 +108,38 @@ test('admin catalog API supports auth, protected writes, and public on-product l
       publicProducts.body.products.map((product) => product.name),
       ['公开产品']
     )
+
+    const invalidImages = await request(
+      server,
+      'PUT',
+      `/api/products/${liveProduct.body.product.id}`,
+      { images: 'https://example.test/not-array.png' },
+      login.body.token
+    )
+    assert.equal(invalidImages.status, 400)
+    assert.equal(invalidImages.body.error.code, 'VALIDATION_ERROR')
+
+    const afterInvalidImages = await request(
+      server,
+      'GET',
+      `/api/products/${liveProduct.body.product.id}`,
+      undefined,
+      login.body.token
+    )
+    assert.deepEqual(afterInvalidImages.body.product.images, ['https://example.test/product.png'])
+
+    const invalidCategory = await request(
+      server,
+      'POST',
+      '/api/products',
+      {
+        name: '错误分类商品',
+        category_id: 999999
+      },
+      login.body.token
+    )
+    assert.equal(invalidCategory.status, 404)
+    assert.equal(invalidCategory.body.error.code, 'CATEGORY_NOT_FOUND')
   } finally {
     await new Promise((resolve) => listener.close(resolve))
   }

@@ -16,6 +16,7 @@ import {
   optionalString,
   requireString
 } from '../validators.js'
+import { httpError } from '../httpError.js'
 
 export const productRoutes = Router()
 
@@ -40,12 +41,14 @@ function imageUrls(value) {
     return undefined
   }
   if (!Array.isArray(value)) {
-    return []
+    throw httpError(400, 'VALIDATION_ERROR', '商品图片必须是数组')
   }
-  return value
-    .filter((url) => typeof url === 'string')
-    .map((url) => url.trim())
-    .filter(Boolean)
+  return value.map((url, index) => {
+    if (typeof url !== 'string' || url.trim() === '') {
+      throw httpError(400, 'VALIDATION_ERROR', `商品图片${index + 1}不能为空`)
+    }
+    return url.trim()
+  })
 }
 
 function productInput(body, { partial = false } = {}) {

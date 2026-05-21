@@ -101,6 +101,16 @@ function replaceImages(productId, images = []) {
   })
 }
 
+function assertCategoryExists(categoryId) {
+  if (categoryId === null || categoryId === undefined) {
+    return
+  }
+  const category = getDb().prepare('SELECT id FROM categories WHERE id = ?').get(categoryId)
+  if (!category) {
+    throw httpError(404, 'CATEGORY_NOT_FOUND', '分类不存在')
+  }
+}
+
 export function listProducts({ q, categoryId, status } = {}) {
   const where = []
   const params = []
@@ -193,6 +203,7 @@ export function createProduct(input) {
     sort_order: 0,
     ...input
   }
+  assertCategoryExists(values.category_id)
 
   const db = getDb()
   const create = db.transaction(() => {
@@ -240,6 +251,7 @@ export function createProduct(input) {
 export function updateProduct(id, input) {
   const current = getProduct(id)
   const next = { ...current, ...input }
+  assertCategoryExists(next.category_id)
   const now = new Date().toISOString()
   const db = getDb()
 
