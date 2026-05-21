@@ -31,7 +31,9 @@
     "dev:jd": "npm run build:jd -- --watch",
     "dev:harmony-hybrid": "npm run build:harmony-hybrid -- --watch",
     "dev:server": "npm --prefix server run dev",
-    "test:server": "npm --prefix server test"
+    "test:server": "npm --prefix server test",
+    "dev:admin": "npm --prefix admin run dev",
+    "build:admin": "npm --prefix admin run build"
   },
   "browserslist": [
     "defaults and fully supports es6-module",
