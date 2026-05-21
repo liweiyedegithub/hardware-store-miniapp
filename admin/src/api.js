@@ -15,9 +15,13 @@ export function clearToken() {
 
 async function request(path, options = {}) {
   const token = getToken()
+  const isFormData = options.body instanceof FormData
   const headers = {
-    'Content-Type': 'application/json',
     ...options.headers
+  }
+
+  if (!isFormData) {
+    headers['Content-Type'] = headers['Content-Type'] || 'application/json'
   }
 
   if (token) {
@@ -49,6 +53,78 @@ export async function login(credentials) {
 
 export async function getMe() {
   return request('/auth/me')
+}
+
+function jsonRequest(path, method, body) {
+  return request(path, {
+    method,
+    body: JSON.stringify(body)
+  })
+}
+
+function queryString(params = {}) {
+  const searchParams = new URLSearchParams()
+
+  for (const [key, value] of Object.entries(params)) {
+    if (value !== undefined && value !== null && value !== '') {
+      searchParams.set(key, value)
+    }
+  }
+
+  const query = searchParams.toString()
+  return query ? `?${query}` : ''
+}
+
+export async function listCategories() {
+  return request('/categories')
+}
+
+export async function saveCategory(category) {
+  const { id, ...payload } = category
+  return jsonRequest(id ? `/categories/${id}` : '/categories', id ? 'PUT' : 'POST', payload)
+}
+
+export async function listProducts(filters = {}) {
+  return request(`/products${queryString(filters)}`)
+}
+
+export async function getProduct(id) {
+  return request(`/products/${id}`)
+}
+
+export async function saveProduct(product) {
+  const { id, ...payload } = product
+  return jsonRequest(id ? `/products/${id}` : '/products', id ? 'PUT' : 'POST', payload)
+}
+
+export async function deleteProduct(id) {
+  return request(`/products/${id}`, {
+    method: 'DELETE'
+  })
+}
+
+export async function updateProductStatus(id, status) {
+  return jsonRequest(`/products/${id}/status`, 'PATCH', { status })
+}
+
+export async function updateProductRecommended(id, isRecommended) {
+  return jsonRequest(`/products/${id}/recommended`, 'PATCH', {
+    is_recommended: isRecommended
+  })
+}
+
+export async function uploadImage(file, productId) {
+  const formData = new FormData()
+  formData.append('image', file)
+
+  if (productId) {
+    formData.append('product_id', productId)
+  }
+
+  return request('/uploads/images', {
+    method: 'POST',
+    body: formData
+  })
 }
 
 export { API_BASE_URL }
