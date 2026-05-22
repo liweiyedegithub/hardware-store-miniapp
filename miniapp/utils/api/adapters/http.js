@@ -61,6 +61,13 @@ function normalizeProduct(product) {
   }
 }
 
+function logRequestFailure(url, error) {
+  console.warn("[laowang-api] request failed", {
+    url,
+    errMsg: error?.errMsg || error?.message || String(error || "")
+  })
+}
+
 function request(path, options = {}) {
   const { baseURL, baseURLs, timeout } = config.http
   const urls = (Array.isArray(baseURLs) && baseURLs.length ? baseURLs : [baseURL])
@@ -84,13 +91,19 @@ function request(path, options = {}) {
         ...options,
         success(res) {
           if (res.statusCode >= 200 && res.statusCode < 300) {
+            console.info("[laowang-api] request ok", {
+              url,
+              statusCode: res.statusCode
+            })
             resolve(res.data || {})
             return
           }
 
+          logRequestFailure(url, new Error(`HTTP ${res.statusCode}`))
           tryRequest(index + 1, new Error(`HTTP ${res.statusCode}`))
         },
         fail(error) {
+          logRequestFailure(url, error)
           tryRequest(index + 1, error)
         }
       })

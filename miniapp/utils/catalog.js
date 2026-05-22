@@ -42,7 +42,10 @@ function listCatalog() {
       const staticProducts = base.products.map(normalize)
       return activeAdmin.concat(staticProducts)
     })
-    .catch(() => {
+    .catch((error) => {
+      console.warn("[laowang-catalog] backend products unavailable, using built-in catalog", {
+        errMsg: error?.errMsg || error?.message || String(error || "")
+      })
       if (DATA_SOURCE === "api") return []
       return base.products.map(normalize)
     })
