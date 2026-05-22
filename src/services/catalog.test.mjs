@@ -1,0 +1,72 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
+import { resolve } from 'node:path'
+
+const source = await readFile(resolve('src/services/catalog.js'), 'utf8')
+const catalog = await import(`data:text/javascript;charset=utf-8,${encodeURIComponent(source)}`)
+const {
+  buildCatalogViewModel,
+  normalizeImageUrl,
+  normalizeProduct
+} = catalog
+
+test('normalizes backend upload paths into absolute image urls', () => {
+  assert.equal(
+    normalizeImageUrl('/uploads/a.png', 'http://localhost:3001'),
+    'http://localhost:3001/uploads/a.png'
+  )
+  assert.equal(
+    normalizeImageUrl('https://cdn.example.com/a.png', 'http://localhost:3001'),
+    'https://cdn.example.com/a.png'
+  )
+  assert.equal(normalizeImageUrl('', 'http://localhost:3001'), '')
+})
+
+test('normalizes product display fields from the public API payload', () => {
+  const product = normalizeProduct(
+    {
+      id: 1,
+      name: '测试商品 1',
+      category_id: 2,
+      category_name: '索具配件',
+      price: 18,
+      unit: '件',
+      model: '1',
+      material: '塑料',
+      icon_text: '五',
+      images: ['/uploads/a.png']
+    },
+    'http://localhost:3001'
+  )
+
+  assert.equal(product.coverUrl, 'http://localhost:3001/uploads/a.png')
+  assert.equal(product.priceText, '¥18/件')
+  assert.equal(product.metaText, '型号 1 · 塑料')
+  assert.equal(product.categoryName, '索具配件')
+})
+
+test('builds category and product view data from public API payloads', () => {
+  const view = buildCatalogViewModel({
+    categories: [{ id: 2, name: '索具配件', sort_order: 2 }],
+    products: [{
+      id: 1,
+      name: '测试商品 1',
+      category_id: 2,
+      category_name: '索具配件',
+      price: 18,
+      unit: '件',
+      model: '1',
+      material: '塑料',
+      images: ['/uploads/a.png']
+    }],
+    baseUrl: 'http://localhost:3001'
+  })
+
+  assert.equal(view.categories[0].id, 'all')
+  assert.equal(view.categories[0].name, '全部')
+  assert.equal(view.categories[1].name, '索具配件')
+  assert.equal(view.products[0].coverUrl, 'http://localhost:3001/uploads/a.png')
+  assert.equal(view.products[0].priceText, '¥18/件')
+  assert.equal(view.products[0].metaText, '型号 1 · 塑料')
+})

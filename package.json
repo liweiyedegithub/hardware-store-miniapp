@@ -32,6 +32,7 @@
     "dev:harmony-hybrid": "npm run build:harmony-hybrid -- --watch",
     "dev:server": "npm --prefix server run dev",
     "test:server": "npm --prefix server test",
+    "test:miniapp": "node --test src/services/catalog.test.mjs",
     "dev:admin": "npm --prefix admin run dev",
     "build:admin": "npm --prefix admin run build"
   },
