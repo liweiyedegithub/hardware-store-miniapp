@@ -45,6 +45,30 @@ npm run dev:weapp
 
 该命令会监听源码变化，并将微信小程序构建产物输出到 `dist` 目录。
 
+## 后台管理系统
+
+本项目已包含一个可本地运行、后续可迁移到云服务器的后台管理系统：
+
+- `server/`：Node.js API 服务，使用 SQLite 保存商品、分类和图片记录。
+- `admin/`：React + Vite 管理后台，用于商品、分类和图片管理。
+- `data/`：本地运行数据目录，包含 `app.db` 和 `uploads/`，不提交到 Git。
+
+本地启动后台 API：
+
+```bash
+npm run dev:server
+```
+
+本地启动后台页面：
+
+```bash
+npm run dev:admin
+```
+
+后台运行、默认账号、数据备份和云服务器迁移说明见：
+
+[docs/admin-system-runbook.md](docs/admin-system-runbook.md)
+
 ## 生产构建
 
 ```bash
@@ -69,4 +93,3 @@ npm run build:weapp
 - 购物车
 - 下单与订单管理
 - 门店联系方式与地图导航
-
