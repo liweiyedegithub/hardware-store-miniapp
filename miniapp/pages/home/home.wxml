@@ -1,0 +1,47 @@
+<view class="page">
+  <view class="hero">
+    <view class="hero-badge">五金起重 · 预算查询</view>
+    <text class="hero-title" bindtap="openAdmin">老王起重</text>
+    <text class="hero-desc">查规格、看材质、估预算。先加入预算车，确认库存和价格后再联系店主。</text>
+    <button class="primary-btn hero-btn" bindtap="goCart">查看预算车</button>
+  </view>
+
+  <view class="search-card">
+    <input
+      class="search-input"
+      placeholder="搜索葫芦、吊带、卸扣、螺栓..."
+      value="{{keyword}}"
+      bindinput="onSearchInput"
+    />
+    <text class="clear" wx:if="{{keyword}}" bindtap="clearSearch">清空</text>
+  </view>
+
+  <text class="section-title">常用分类</text>
+  <view class="category-grid">
+    <view class="category-card" wx:for="{{categories}}" wx:key="*this" data-category="{{item}}" bindtap="goCategory">
+      <text class="category-name">{{item}}</text>
+      <text class="category-desc">查看清单</text>
+    </view>
+  </view>
+
+  <text class="section-title">{{keyword ? '搜索结果' : '推荐商品'}}</text>
+  <view class="product-list">
+    <view class="product-card card" wx:for="{{products}}" wx:key="id" data-id="{{item.id}}" bindtap="goDetail">
+      <view class="product-visual" style="background: {{item.category === '起重吊装' ? '#f4b000' : item.category === '索具配件' ? '#c25a00' : item.category === '五金工具' ? '#7b858b' : '#9a7a35'}};">
+        <text>{{item.icon}}</text>
+      </view>
+      <view class="product-info">
+        <view class="top-row">
+          <text class="tag">{{item.category}}</text>
+          <text class="model">{{item.model}}</text>
+        </view>
+        <text class="name">{{item.name}}</text>
+        <text class="desc">{{item.material}}</text>
+        <view class="bottom-row">
+          <text class="price">¥{{item.price}}/{{item.unit}}</text>
+          <text class="sales">已查 {{item.sales}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

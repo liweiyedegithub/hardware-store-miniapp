@@ -1,0 +1,70 @@
+.shop-card {
+  padding: 42rpx 34rpx;
+  border-radius: 24rpx;
+  background: linear-gradient(135deg, #f8c632, #f4b000 52%, #d97a00);
+  color: #1f2933;
+  text-align: center;
+}
+
+.badge {
+  display: inline-flex;
+  padding: 10rpx 18rpx;
+  border-radius: 999rpx;
+  background: rgba(31, 41, 51, 0.13);
+  color: #1f2933;
+  font-size: 24rpx;
+  font-weight: 800;
+}
+
+.title {
+  display: block;
+  margin-top: 24rpx;
+  font-size: 54rpx;
+  font-weight: 900;
+}
+
+.desc {
+  display: block;
+  margin-top: 18rpx;
+  color: rgba(31, 41, 51, 0.72);
+  font-size: 28rpx;
+  line-height: 1.6;
+}
+
+.contact-card {
+  margin-top: 22rpx;
+  padding: 30rpx;
+  text-align: center;
+}
+
+.label {
+  display: block;
+  color: #6b7280;
+  font-size: 26rpx;
+  font-weight: 800;
+}
+
+.value {
+  display: block;
+  margin-top: 16rpx;
+  color: #1f2933;
+  font-size: 40rpx;
+  font-weight: 900;
+}
+
+.address {
+  font-size: 34rpx;
+  line-height: 1.35;
+}
+
+.action {
+  margin-top: 28rpx;
+}
+
+.tips {
+  display: block;
+  margin-top: 18rpx;
+  color: #6b7280;
+  font-size: 26rpx;
+  line-height: 1.5;
+}

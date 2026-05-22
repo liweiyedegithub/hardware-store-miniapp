@@ -1,0 +1,138 @@
+<view class="page admin-page">
+  <view class="admin-hero">
+    <text class="eyebrow">STORE ADMIN</text>
+    <text class="title">老王起重后台</text>
+    <text class="desc">
+      <block wx:if="{{apiMode === 'http'}}">当前已连接自建后端服务器。</block>
+      <block wx:elif="{{apiMode === 'cloud'}}">当前已连接微信云开发数据库。</block>
+      <block wx:else>当前为本地存储模式，商品保存到本机缓存，方便测试后台。</block>
+    </text>
+  </view>
+
+  <view class="form card">
+    <view class="form-head">
+      <text class="section-title">{{editingId ? '编辑商品' : '新增商品'}}</text>
+      <button class="ghost-btn small-btn" bindtap="resetForm">清空</button>
+    </view>
+
+    <view class="field">
+      <text class="label">商品名称 *</text>
+      <input class="input" value="{{form.name}}" data-field="name" bindinput="bindInput" placeholder="例如：手拉葫芦 1 吨" />
+    </view>
+
+    <view class="two-col">
+      <view class="field">
+        <text class="label">分类</text>
+        <picker range="{{categories}}" value="{{categoryIndex}}" bindchange="bindCategory">
+          <view class="picker">{{form.category}}</view>
+        </picker>
+      </view>
+      <view class="field">
+        <text class="label">型号 *</text>
+        <input class="input" value="{{form.model}}" data-field="model" bindinput="bindInput" placeholder="HSZ-1T" />
+      </view>
+    </view>
+
+    <view class="three-col">
+      <view class="field">
+        <text class="label">价格 *</text>
+        <input class="input" type="digit" value="{{form.price}}" data-field="price" bindinput="bindInput" placeholder="268" />
+      </view>
+      <view class="field">
+        <text class="label">单位</text>
+        <input class="input" value="{{form.unit}}" data-field="unit" bindinput="bindInput" placeholder="台" />
+      </view>
+      <view class="field">
+        <text class="label">图标字</text>
+        <input class="input" maxlength="2" value="{{form.icon}}" data-field="icon" bindinput="bindInput" placeholder="1T" />
+      </view>
+    </view>
+
+    <view class="field">
+      <text class="label">品牌/来源</text>
+      <input class="input" value="{{form.brandSource}}" data-field="brandSource" bindinput="bindInput" placeholder="例如：河北保定工厂直供" />
+    </view>
+
+    <view class="field">
+      <text class="label">材质</text>
+      <input class="input" value="{{form.material}}" data-field="material" bindinput="bindInput" placeholder="合金钢链条、锰钢吊钩" />
+    </view>
+
+    <view class="three-col">
+      <view class="field">
+        <text class="label">长</text>
+        <input class="input" value="{{form.length}}" data-field="length" bindinput="bindInput" placeholder="360mm" />
+      </view>
+      <view class="field">
+        <text class="label">宽</text>
+        <input class="input" value="{{form.width}}" data-field="width" bindinput="bindInput" placeholder="170mm" />
+      </view>
+      <view class="field">
+        <text class="label">高</text>
+        <input class="input" value="{{form.height}}" data-field="height" bindinput="bindInput" placeholder="150mm" />
+      </view>
+    </view>
+
+    <view class="field">
+      <text class="label">载荷/规格说明</text>
+      <input class="input" value="{{form.load}}" data-field="load" bindinput="bindInput" placeholder="额定载荷 1 吨，标准起升高度 3 米" />
+    </view>
+
+    <view class="field">
+      <text class="label">核心特点</text>
+      <input class="input" value="{{form.feature1}}" data-field="feature1" bindinput="bindInput" placeholder="特点 1" />
+      <input class="input inner-input" value="{{form.feature2}}" data-field="feature2" bindinput="bindInput" placeholder="特点 2" />
+      <input class="input inner-input" value="{{form.feature3}}" data-field="feature3" bindinput="bindInput" placeholder="特点 3" />
+    </view>
+
+    <view class="field">
+      <text class="label">详细介绍</text>
+      <textarea class="textarea" value="{{form.description}}" data-field="description" bindinput="bindInput" placeholder="说明用途、选型提醒、适用场景等" />
+    </view>
+
+    <view class="two-col">
+      <view class="field">
+        <text class="label">状态</text>
+        <picker range="{{statusOptions}}" value="{{statusIndex}}" bindchange="bindStatus">
+          <view class="picker">{{form.status === 'on' ? '上架' : '下架'}}</view>
+        </picker>
+      </view>
+      <view class="field switch-field">
+        <text class="label">推荐首页</text>
+        <switch checked="{{form.isRecommended}}" bindchange="toggleRecommended" color="#c25a00" />
+      </view>
+    </view>
+
+    <view class="field">
+      <text class="label">商品图片</text>
+      <view class="image-list">
+        <view class="image-item" wx:for="{{form.images}}" wx:key="*this">
+          <image class="image-preview" src="{{item}}" mode="aspectFill" />
+          <text class="remove-image" data-index="{{index}}" bindtap="removeImage">删除</text>
+        </view>
+        <view class="upload-card" bindtap="chooseImage">上传图片</view>
+      </view>
+    </view>
+
+    <button class="primary-btn save-btn" bindtap="save">{{editingId ? '保存修改' : '新增商品'}}</button>
+  </view>
+
+  <view class="list card">
+    <view class="form-head">
+      <text class="section-title">后台商品</text>
+      <text class="count">{{products.length}} 件</text>
+    </view>
+    <view class="empty" wx:if="{{!products.length && !loading}}">还没有后台商品。你可以先新增一条测试。</view>
+    <view class="admin-product" wx:for="{{products}}" wx:key="_id">
+      <view class="product-main">
+        <text class="product-name">{{item.name}}</text>
+        <text class="product-meta">{{item.category}} · {{item.model}} · ¥{{item.price}}/{{item.unit}}</text>
+        <text class="product-meta">{{item.brandSource}}</text>
+      </view>
+      <view class="product-actions">
+        <button class="ghost-btn mini-btn" data-id="{{item._id}}" bindtap="editProduct">编辑</button>
+        <button class="ghost-btn mini-btn danger" data-id="{{item._id}}" bindtap="deleteProduct">删除</button>
+      </view>
+    </view>
+  </view>
+</view>

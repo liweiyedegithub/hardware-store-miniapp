@@ -1,0 +1,35 @@
+<view class="page category-page">
+  <view class="search-card">
+    <input class="search-input" placeholder="按名称、型号、材质搜索" value="{{keyword}}" bindinput="onSearchInput" />
+  </view>
+
+  <view class="layout">
+    <scroll-view class="side" scroll-y>
+      <view
+        wx:for="{{categories}}"
+        wx:key="*this"
+        class="side-item {{activeCategory === item ? 'active' : ''}}"
+        data-category="{{item}}"
+        bindtap="switchCategory"
+      >{{item}}</view>
+    </scroll-view>
+
+    <scroll-view class="content" scroll-y>
+      <view class="result-count">{{activeCategory}} · {{products.length}} 件</view>
+      <view class="product-card card" wx:for="{{products}}" wx:key="id" data-id="{{item.id}}" bindtap="goDetail">
+        <view class="product-visual">
+          <text>{{item.icon}}</text>
+        </view>
+        <view class="product-info">
+          <text class="name">{{item.name}}</text>
+          <text class="model">{{item.model}} · {{item.unit}}</text>
+          <text class="spec">{{item.spec.length}} / {{item.spec.width}} / {{item.spec.height}}</text>
+          <view class="bottom-row">
+            <text class="price">¥{{item.price}}</text>
+            <text class="source">{{item.brandSource}}</text>
+          </view>
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+</view>

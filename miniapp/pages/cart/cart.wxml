@@ -1,0 +1,49 @@
+<view class="page cart-page">
+  <view class="summary card">
+    <text class="summary-title">预算车</text>
+    <text class="summary-desc">这里只做预算估算，不直接下单付款。</text>
+    <view class="summary-row">
+      <text>已选 {{count}} 件</text>
+      <text class="total">¥{{total}}</text>
+    </view>
+  </view>
+
+  <view wx:if="{{!items.length}}" class="empty card">
+    <text class="empty-title">预算车还是空的</text>
+    <text class="empty-desc">去分类里选择起重、索具、工具或耗材，加入预算车后再估算。</text>
+    <button class="primary-btn empty-btn" bindtap="goCategory">去选商品</button>
+    <text class="orders-link" bindtap="goOrders">查看历史订单</text>
+  </view>
+
+  <view class="cart-list" wx:else>
+    <view class="cart-item card" wx:for="{{items}}" wx:key="id">
+      <view class="check {{item.checked ? 'checked' : ''}}" data-id="{{item.id}}" bindtap="toggle">{{item.checked ? '✓' : ''}}</view>
+      <view class="item-main" data-id="{{item.id}}" bindtap="goDetail">
+        <view class="item-top">
+          <text class="name">{{item.name}}</text>
+          <text class="price">¥{{item.price}}/{{item.unit}}</text>
+        </view>
+        <text class="meta">{{item.model}} · {{item.material}}</text>
+        <text class="spec">长 {{item.spec.length}}，宽 {{item.spec.width}}，高 {{item.spec.height}}</text>
+        <view class="item-bottom">
+          <view class="qty-row">
+            <button class="qty-btn" data-id="{{item.id}}" data-quantity="{{item.quantity}}" bindtap="decrease">-</button>
+            <text class="qty">{{item.quantity}}</text>
+            <button class="qty-btn" data-id="{{item.id}}" data-quantity="{{item.quantity}}" bindtap="increase">+</button>
+          </view>
+          <text class="subtotal">小计 ¥{{item.subtotal}}</text>
+        </view>
+      </view>
+      <text class="remove" data-id="{{item.id}}" bindtap="remove">删除</text>
+    </view>
+  </view>
+
+  <view class="safe-bottom"></view>
+  <view class="bottom-bar">
+    <view class="budget">
+      <text class="budget-label">预算合计</text>
+      <text class="budget-total">¥{{total}}</text>
+    </view>
+    <button class="primary-btn quote-btn" bindtap="requestQuote">去下单</button>
+  </view>
+</view>

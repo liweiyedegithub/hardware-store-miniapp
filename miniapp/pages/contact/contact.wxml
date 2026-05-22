@@ -1,0 +1,39 @@
+<view class="page">
+  <view class="shop-card">
+    <text class="badge">询价确认 · 库存核实</text>
+    <text class="title">{{shopName}}</text>
+    <text class="desc">本小程序用于五金起重商品查找和预算估算，最终价格、库存、运费和适配型号请联系店主确认。</text>
+  </view>
+
+  <view class="contact-card card">
+    <text class="label">微信客服</text>
+    <text class="value">{{wechat}}</text>
+    <button class="primary-btn action" bindtap="copyWechat">复制微信号</button>
+  </view>
+
+  <view class="contact-card card">
+    <text class="label">联系电话</text>
+    <text class="value">{{phone}}</text>
+    <button class="dark-btn action" bindtap="callPhone">拨打电话</button>
+  </view>
+
+  <view class="contact-card card">
+    <text class="label">门店地址</text>
+    <text class="value address">{{address}}</text>
+    <text class="tips">可带现场尺寸、吨位、用途和照片咨询，选型会更准确。</text>
+  </view>
+
+  <view class="contact-card card">
+    <text class="label">订单记录</text>
+    <text class="value">查看历史下单内容</text>
+    <button class="primary-btn action" bindtap="goOrders">我的订单</button>
+  </view>
+
+  <view class="contact-card card">
+    <text class="label">新订单通知</text>
+    <text class="value">{{subscribed ? '已订阅' : '订阅后，有人下单时店主将收到微信通知'}}</text>
+    <button class="dark-btn action" bindtap="subscribeNotify" disabled="{{subscribed}}">
+      {{subscribed ? '已订阅' : '订阅通知'}}
+    </button>
+  </view>
+</view>

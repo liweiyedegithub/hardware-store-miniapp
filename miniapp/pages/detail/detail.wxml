@@ -1,0 +1,72 @@
+<view class="detail-page" wx:if="{{product}}">
+  <view class="visual">
+    <view class="product-mark">
+      <text>{{product.icon}}</text>
+    </view>
+    <text class="category">{{product.category}}</text>
+    <text class="name">{{product.name}}</text>
+    <text class="model">{{product.model}}</text>
+  </view>
+
+  <view class="info-card card">
+    <view class="price-row">
+      <text class="price">¥{{product.price}}/{{product.unit}}</text>
+      <text class="sales">已查 {{product.sales}}</text>
+    </view>
+    <text class="desc">{{product.description}}</text>
+  </view>
+
+  <view class="block card">
+    <text class="block-title">规格说明</text>
+    <view class="spec-grid">
+      <view class="spec-item">
+        <text class="spec-label">长</text>
+        <text class="spec-value">{{product.spec.length}}</text>
+      </view>
+      <view class="spec-item">
+        <text class="spec-label">宽</text>
+        <text class="spec-value">{{product.spec.width}}</text>
+      </view>
+      <view class="spec-item">
+        <text class="spec-label">高</text>
+        <text class="spec-value">{{product.spec.height}}</text>
+      </view>
+    </view>
+    <view class="param-row">
+      <text class="param-label">载荷/规格</text>
+      <text class="param-value">{{product.load}}</text>
+    </view>
+    <view class="param-row">
+      <text class="param-label">品牌来源</text>
+      <text class="param-value">{{product.brandSource}}</text>
+    </view>
+    <view class="param-row">
+      <text class="param-label">材质</text>
+      <text class="param-value">{{product.material}}</text>
+    </view>
+  </view>
+
+  <view class="block card">
+    <text class="block-title">核心特点</text>
+    <view class="feature" wx:for="{{product.features}}" wx:key="*this">
+      <text class="dot"></text>
+      <text class="feature-text">{{item}}</text>
+    </view>
+  </view>
+
+  <view class="block card">
+    <text class="block-title">预算数量</text>
+    <view class="qty-row">
+      <button class="qty-btn" bindtap="decrease">-</button>
+      <text class="qty">{{quantity}}</text>
+      <button class="qty-btn" bindtap="increase">+</button>
+    </view>
+    <text class="hint">页面价格仅用于预算估算，实际价格、库存和运费请联系店主确认。</text>
+  </view>
+
+  <view class="safe-bottom"></view>
+  <view class="bottom-bar">
+    <button class="ghost-btn cart-btn" bindtap="goCart">预算车</button>
+    <button class="primary-btn add-btn" bindtap="addCart">加入预算车</button>
+  </view>
+</view>

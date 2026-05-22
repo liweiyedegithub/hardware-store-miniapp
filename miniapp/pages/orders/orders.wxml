@@ -1,0 +1,41 @@
+<view class="page orders-page">
+  <view class="header card">
+    <text class="title">我的订单</text>
+    <text class="desc">下单后请到店提货。如有疑问请联系店主。</text>
+    <view class="store-row">
+      <text>地址：{{store.address}}</text>
+      <text>电话：{{store.phone}}</text>
+    </view>
+  </view>
+
+  <view wx:if="{{!orders.length}}" class="empty card">
+    <text class="empty-title">还没有订单</text>
+    <text class="empty-desc">在预算车中选择商品后即可下单</text>
+  </view>
+
+  <view class="order-list" wx:else>
+    <view class="order-card card" wx:for="{{orders}}" wx:key="_id">
+      <view class="order-head" data-id="{{item._id}}" bindtap="toggleExpand">
+        <view class="order-time">
+          <text class="time">{{item.createdAt}}</text>
+          <text class="count">{{item.count}} 件 · ¥{{item.total}}</text>
+        </view>
+        <text class="arrow">{{expandedId === item._id ? '收起' : '详情'}}</text>
+      </view>
+
+      <view class="order-body" wx:if="{{expandedId === item._id}}">
+        <view class="order-item" wx:for="{{item.items}}" wx:key="id">
+          <view class="item-info">
+            <text class="name">{{item.name}}</text>
+            <text class="meta">{{item.model}} · ¥{{item.price}}/{{item.unit}}</text>
+          </view>
+          <text class="qty">×{{item.quantity}}</text>
+          <text class="sub">¥{{item.subtotal}}</text>
+        </view>
+        <view class="order-contact" wx:if="{{item.contact.name}}">
+          <text>联系人：{{item.contact.name}} {{item.contact.phone}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

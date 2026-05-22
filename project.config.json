@@ -1,15 +1,90 @@
 {
-  "miniprogramRoot": "./dist",
-  "projectname": "apple-style-shop",
-  "description": " 商品展示小程序",
-  "appid": "touristappid",
+  "description": "老王起重五金预算展示小程序",
+  "miniprogramRoot": "miniapp/",
+  "cloudfunctionRoot": "miniapp/cloudfunctions/",
+  "packOptions": {
+    "ignore": [
+      {
+        "type": "folder",
+        "value": "admin"
+      },
+      {
+        "type": "folder",
+        "value": "server"
+      },
+      {
+        "type": "folder",
+        "value": "src"
+      },
+      {
+        "type": "folder",
+        "value": "dist"
+      },
+      {
+        "type": "folder",
+        "value": "node_modules"
+      },
+      {
+        "type": "folder",
+        "value": "docs"
+      },
+      {
+        "type": "folder",
+        "value": "miniapp/docs"
+      },
+      {
+        "type": "folder",
+        "value": "miniapp/templates"
+      },
+      {
+        "type": "file",
+        "value": "miniapp/DESIGN.md"
+      },
+      {
+        "type": "file",
+        "value": "miniapp/scripts_build_product_template.mjs"
+      },
+      {
+        "type": "file",
+        "value": "miniapp/scripts_verify_product_template.mjs"
+      }
+    ],
+    "include": []
+  },
   "setting": {
     "urlCheck": false,
-    "es6": false,
-    "enhance": false,
-    "compileHotReLoad": false,
-    "postcss": false,
-    "minified": false
+    "es6": true,
+    "enhance": true,
+    "postcss": true,
+    "minified": true,
+    "newFeature": true,
+    "compileWorklet": false,
+    "uglifyFileName": false,
+    "uploadWithSourceMap": true,
+    "packNpmManually": false,
+    "packNpmRelationList": [],
+    "minifyWXSS": true,
+    "minifyWXML": true,
+    "localPlugins": false,
+    "disableUseStrict": false,
+    "useCompilerPlugins": false,
+    "condition": false,
+    "swc": false,
+    "disableSWC": true,
+    "babelSetting": {
+      "ignore": [],
+      "disablePlugins": [],
+      "outputPath": ""
+    }
   },
-  "compileType": "miniprogram"
+  "compileType": "miniprogram",
+  "libVersion": "latest",
+  "appid": "wxc8072d9d9b1566a7",
+  "projectname": "laowang-lifting-store",
+  "condition": {},
+  "editorSetting": {
+    "tabIndent": "insertSpaces",
+    "tabSize": 2
+  },
+  "simulatorPluginLibVersion": {}
 }

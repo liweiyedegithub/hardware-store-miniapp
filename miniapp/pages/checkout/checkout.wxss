@@ -1,0 +1,157 @@
+.checkout-page {
+  padding-bottom: 140rpx;
+}
+
+.summary {
+  padding: 28rpx 28rpx 22rpx;
+}
+
+.summary-title {
+  font-size: 36rpx;
+  font-weight: 900;
+  display: block;
+}
+
+.summary-desc {
+  display: block;
+  margin-top: 8rpx;
+  font-size: 26rpx;
+  color: #6b7280;
+}
+
+.summary-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-top: 18rpx;
+  font-size: 28rpx;
+}
+
+.total {
+  font-size: 38rpx;
+  font-weight: 900;
+  color: #c25a00;
+}
+
+.block {
+  padding: 28rpx;
+  margin-top: 22rpx;
+}
+
+.block-title {
+  display: block;
+  font-size: 30rpx;
+  font-weight: 800;
+  margin-bottom: 16rpx;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  padding: 14rpx 0;
+  border-bottom: 1rpx solid #f0efe6;
+}
+
+.item:last-child {
+  border-bottom: 0;
+}
+
+.item-info {
+  flex: 1;
+}
+
+.item-info .name {
+  font-size: 28rpx;
+  font-weight: 700;
+  display: block;
+}
+
+.item-info .meta {
+  font-size: 24rpx;
+  color: #6b7280;
+  display: block;
+  margin-top: 4rpx;
+}
+
+.item-qty {
+  font-size: 26rpx;
+  color: #6b7280;
+  margin: 0 16rpx;
+}
+
+.item-sub {
+  font-size: 28rpx;
+  font-weight: 700;
+}
+
+.field {
+  margin-bottom: 18rpx;
+}
+
+.label {
+  display: block;
+  font-size: 26rpx;
+  color: #6b7280;
+  margin-bottom: 8rpx;
+}
+
+.input {
+  width: 100%;
+  height: 72rpx;
+  padding: 0 18rpx;
+  border: 1rpx solid #ddd3c0;
+  border-radius: 12rpx;
+  font-size: 28rpx;
+  background: #faf8f2;
+}
+
+.store-info {
+  display: block;
+  font-size: 26rpx;
+  color: #1f2933;
+  margin-bottom: 8rpx;
+}
+
+.hint {
+  display: block;
+  margin-top: 16rpx;
+  font-size: 24rpx;
+  color: #9a7a35;
+}
+
+.safe-bottom {
+  height: 140rpx;
+}
+
+.bottom-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18rpx 24rpx;
+  background: #fff;
+  box-shadow: 0 -4rpx 16rpx rgba(92, 71, 33, 0.06);
+}
+
+.budget {
+  display: flex;
+  flex-direction: column;
+}
+
+.budget-label {
+  font-size: 24rpx;
+  color: #6b7280;
+}
+
+.budget-total {
+  font-size: 36rpx;
+  font-weight: 900;
+  color: #c25a00;
+}
+
+.submit-btn {
+  padding: 0 48rpx;
+}

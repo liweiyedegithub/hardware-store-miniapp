@@ -1,0 +1,165 @@
+.hero {
+  padding: 42rpx 36rpx;
+  border-radius: 24rpx;
+  background: linear-gradient(135deg, #f8c632, #f4b000 48%, #d97a00);
+  color: #1f2933;
+  box-shadow: 0 18rpx 42rpx rgba(156, 103, 0, 0.2);
+}
+
+.hero-badge {
+  display: inline-flex;
+  padding: 10rpx 18rpx;
+  border-radius: 999rpx;
+  background: rgba(31, 41, 51, 0.13);
+  color: #1f2933;
+  font-size: 24rpx;
+  font-weight: 800;
+}
+
+.hero-title {
+  display: block;
+  margin-top: 26rpx;
+  font-size: 62rpx;
+  font-weight: 900;
+}
+
+.hero-desc {
+  display: block;
+  margin-top: 18rpx;
+  color: rgba(31, 41, 51, 0.74);
+  font-size: 28rpx;
+  line-height: 1.6;
+}
+
+.hero-btn {
+  width: 260rpx;
+  margin-top: 32rpx;
+}
+
+.search-card {
+  display: flex;
+  align-items: center;
+  gap: 18rpx;
+  margin-top: 24rpx;
+  padding: 0 24rpx;
+  height: 92rpx;
+  border-radius: 18rpx;
+  background: #fff;
+  box-shadow: 0 10rpx 28rpx rgba(92, 71, 33, 0.08);
+}
+
+.search-input {
+  flex: 1;
+  height: 92rpx;
+  font-size: 28rpx;
+}
+
+.clear {
+  color: #c25a00;
+  font-size: 26rpx;
+  font-weight: 800;
+}
+
+.category-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 18rpx;
+}
+
+.category-card {
+  padding: 26rpx;
+  border-radius: 18rpx;
+  background: #fff;
+  border: 1rpx solid #ddd3c0;
+}
+
+.category-name {
+  display: block;
+  font-size: 30rpx;
+  font-weight: 900;
+}
+
+.category-desc {
+  display: block;
+  margin-top: 10rpx;
+  color: #6b7280;
+  font-size: 24rpx;
+}
+
+.product-list {
+  display: flex;
+  flex-direction: column;
+  gap: 18rpx;
+}
+
+.product-card {
+  display: flex;
+  gap: 20rpx;
+  padding: 18rpx;
+}
+
+.product-visual {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 160rpx;
+  height: 160rpx;
+  border-radius: 16rpx;
+  color: #1f2933;
+  font-size: 42rpx;
+  font-weight: 900;
+}
+
+.product-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.top-row,
+.bottom-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+}
+
+.tag {
+  color: #c25a00;
+  font-size: 23rpx;
+  font-weight: 900;
+}
+
+.model,
+.sales {
+  color: #6b7280;
+  font-size: 23rpx;
+}
+
+.name {
+  display: block;
+  margin-top: 12rpx;
+  font-size: 32rpx;
+  font-weight: 900;
+}
+
+.desc {
+  display: -webkit-box;
+  margin-top: 8rpx;
+  color: #56616a;
+  font-size: 24rpx;
+  line-height: 1.42;
+  overflow: hidden;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.bottom-row {
+  margin-top: 14rpx;
+}
+
+.price {
+  color: #a34700;
+  font-size: 30rpx;
+  font-weight: 900;
+}
