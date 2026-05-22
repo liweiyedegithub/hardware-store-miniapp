@@ -1,5 +1,5 @@
 import { Image, ScrollView, Text, View } from '@tarojs/components'
-import Taro, { useLoad } from '@tarojs/taro'
+import { useLoad } from '@tarojs/taro'
 import { useMemo, useState } from 'react'
 import { fetchCatalog } from '../../services/catalog'
 import './index.scss'
@@ -27,7 +27,7 @@ export default function Index () {
     setError('')
 
     try {
-      const catalog = await fetchCatalog({ request: Taro.request })
+      const catalog = await fetchCatalog()
       setCategories(catalog.categories)
       setProducts(catalog.products)
     } catch (loadError) {

@@ -11,9 +11,17 @@ function requestJson(path, { baseUrl = API_BASE_URL, request }) {
 
   const url = joinUrl(baseUrl, path)
 
-  return request({
-    url,
-    method: 'GET'
+  return new Promise((resolve, reject) => {
+    const task = request({
+      url,
+      method: 'GET',
+      success: resolve,
+      fail: reject
+    })
+
+    if (task && typeof task.then === 'function') {
+      task.then(resolve).catch(reject)
+    }
   }).then((response) => {
     if (response.statusCode < 200 || response.statusCode >= 300) {
       throw new Error(`请求 ${url} 失败：HTTP ${response.statusCode}`)
@@ -84,9 +92,16 @@ export function buildCatalogViewModel({ categories = [], products = [], baseUrl 
 }
 
 export async function fetchCatalog({ baseUrl = API_BASE_URL, request } = {}) {
+  const runtimeRequest = request || ((options) => {
+    if (typeof wx === 'undefined' || typeof wx.request !== 'function') {
+      throw new Error('缺少小程序请求函数')
+    }
+    return wx.request(options)
+  })
+
   const [categoryData, productData] = await Promise.all([
-    requestJson('/api/public/categories', { baseUrl, request }),
-    requestJson('/api/public/products', { baseUrl, request })
+    requestJson('/api/public/categories', { baseUrl, request: runtimeRequest }),
+    requestJson('/api/public/products', { baseUrl, request: runtimeRequest })
   ])
 
   return buildCatalogViewModel({

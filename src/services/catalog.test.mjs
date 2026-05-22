@@ -86,3 +86,59 @@ test('includes request url and timeout reason when catalog request fails', async
     /请求 http:\/\/192\.168\.0\.152:3001\/api\/public\/categories 失败：request:fail timeout/
   )
 })
+
+test('fetches catalog with callback-style wx.request', async () => {
+  const responses = {
+    'http://192.168.0.152:3001/api/public/categories': {
+      categories: [{ id: 2, name: '索具配件', sort_order: 2 }]
+    },
+    'http://192.168.0.152:3001/api/public/products': {
+      products: [{
+        id: 1,
+        name: '测试商品 1',
+        category_id: 2,
+        category_name: '索具配件',
+        price: 18,
+        unit: '件',
+        images: ['/uploads/a.png']
+      }]
+    }
+  }
+
+  const catalog = await fetchCatalog({
+    baseUrl: 'http://192.168.0.152:3001',
+    request: ({ url, success }) => {
+      success({
+        statusCode: 200,
+        data: responses[url]
+      })
+    }
+  })
+
+  assert.equal(catalog.categories[1].name, '索具配件')
+  assert.equal(catalog.products[0].name, '测试商品 1')
+  assert.equal(catalog.products[0].coverUrl, 'http://192.168.0.152:3001/uploads/a.png')
+})
+
+test('fetches catalog with the global wx.request runtime when no request is injected', async () => {
+  const previousWx = globalThis.wx
+  globalThis.wx = {
+    request: ({ url, success }) => {
+      success({
+        statusCode: 200,
+        data: url.endsWith('/categories')
+          ? { categories: [{ id: 2, name: '索具配件', sort_order: 2 }] }
+          : { products: [{ id: 1, name: '测试商品 1', category_id: 2, images: [] }] }
+      })
+    }
+  }
+
+  try {
+    const catalog = await fetchCatalog({ baseUrl: 'http://192.168.0.152:3001' })
+
+    assert.equal(catalog.categories[1].name, '索具配件')
+    assert.equal(catalog.products[0].name, '测试商品 1')
+  } finally {
+    globalThis.wx = previousWx
+  }
+})
