@@ -9,14 +9,19 @@ function requestJson(path, { baseUrl = API_BASE_URL, request }) {
     throw new Error('缺少小程序请求函数')
   }
 
+  const url = joinUrl(baseUrl, path)
+
   return request({
-    url: joinUrl(baseUrl, path),
+    url,
     method: 'GET'
   }).then((response) => {
     if (response.statusCode < 200 || response.statusCode >= 300) {
-      throw new Error(`接口请求失败：${response.statusCode}`)
+      throw new Error(`请求 ${url} 失败：HTTP ${response.statusCode}`)
     }
     return response.data || {}
+  }).catch((error) => {
+    const reason = error?.errMsg || error?.message || String(error)
+    throw new Error(`请求 ${url} 失败：${reason}`)
   })
 }
 

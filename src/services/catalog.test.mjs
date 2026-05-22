@@ -8,6 +8,7 @@ const catalog = await import(`data:text/javascript;charset=utf-8,${encodeURIComp
 const {
   API_BASE_URL,
   buildCatalogViewModel,
+  fetchCatalog,
   normalizeImageUrl,
   normalizeProduct
 } = catalog
@@ -74,4 +75,14 @@ test('builds category and product view data from public API payloads', () => {
   assert.equal(view.products[0].coverUrl, 'http://localhost:3001/uploads/a.png')
   assert.equal(view.products[0].priceText, '¥18/件')
   assert.equal(view.products[0].metaText, '型号 1 · 塑料')
+})
+
+test('includes request url and timeout reason when catalog request fails', async () => {
+  await assert.rejects(
+    fetchCatalog({
+      baseUrl: 'http://192.168.0.152:3001',
+      request: () => Promise.reject({ errMsg: 'request:fail timeout' })
+    }),
+    /请求 http:\/\/192\.168\.0\.152:3001\/api\/public\/categories 失败：request:fail timeout/
+  )
 })
