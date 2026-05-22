@@ -18,7 +18,8 @@
       <view class="result-count">{{activeCategory}} · {{products.length}} 件</view>
       <view class="product-card card" wx:for="{{products}}" wx:key="id" data-id="{{item.id}}" bindtap="goDetail">
         <view class="product-visual">
-          <text>{{item.icon}}</text>
+          <image wx:if="{{item.images[0]}}" class="product-image" src="{{item.images[0]}}" mode="aspectFill" />
+          <text wx:else>{{item.icon}}</text>
         </view>
         <view class="product-info">
           <text class="name">{{item.name}}</text>

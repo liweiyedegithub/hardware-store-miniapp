@@ -1,7 +1,8 @@
 <view class="detail-page" wx:if="{{product}}">
   <view class="visual">
     <view class="product-mark">
-      <text>{{product.icon}}</text>
+      <image wx:if="{{product.images[0]}}" class="product-image" src="{{product.images[0]}}" mode="aspectFill" />
+      <text wx:else>{{product.icon}}</text>
     </view>
     <text class="category">{{product.category}}</text>
     <text class="name">{{product.name}}</text>

@@ -27,8 +27,9 @@
   <text class="section-title">{{keyword ? '搜索结果' : '推荐商品'}}</text>
   <view class="product-list">
     <view class="product-card card" wx:for="{{products}}" wx:key="id" data-id="{{item.id}}" bindtap="goDetail">
-      <view class="product-visual" style="background: {{item.category === '起重吊装' ? '#f4b000' : item.category === '索具配件' ? '#c25a00' : item.category === '五金工具' ? '#7b858b' : '#9a7a35'}};">
-        <text>{{item.icon}}</text>
+      <view class="product-visual" style="background: {{item.images[0] ? '#f9fafb' : item.category === '起重吊装' ? '#f4b000' : item.category === '索具配件' ? '#c25a00' : item.category === '五金工具' ? '#7b858b' : '#9a7a35'}};">
+        <image wx:if="{{item.images[0]}}" class="product-image" src="{{item.images[0]}}" mode="aspectFill" />
+        <text wx:else>{{item.icon}}</text>
       </view>
       <view class="product-info">
         <view class="top-row">
