@@ -6,10 +6,15 @@ import { resolve } from 'node:path'
 const source = await readFile(resolve('src/services/catalog.js'), 'utf8')
 const catalog = await import(`data:text/javascript;charset=utf-8,${encodeURIComponent(source)}`)
 const {
+  API_BASE_URL,
   buildCatalogViewModel,
   normalizeImageUrl,
   normalizeProduct
 } = catalog
+
+test('uses loopback ip as the local miniapp API base url', () => {
+  assert.equal(API_BASE_URL, 'http://127.0.0.1:3001')
+})
 
 test('normalizes backend upload paths into absolute image urls', () => {
   assert.equal(
