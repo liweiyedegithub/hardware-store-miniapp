@@ -15,7 +15,7 @@
     "dev:weapp": "/Applications/wechatwebdevtools.app/Contents/MacOS/cli open --project .",
     "dev:server": "npm --prefix server run dev",
     "test:server": "npm --prefix server test",
-    "test:miniapp": "node --test miniapp/utils/api/adapters/http.test.mjs",
+    "test:miniapp": "node --test miniapp/utils/api/adapters/http.test.mjs miniapp/utils/catalog.test.mjs",
     "dev:admin": "npm --prefix admin run dev",
     "build:admin": "npm --prefix admin run build"
   },

@@ -10,18 +10,15 @@
  *   api.saveProduct(id, form).then(result => ...)
  */
 const config = require("./config")
-const local = require("./adapters/local")
-const cloud = require("./adapters/cloud")
-const http = require("./adapters/http")
 
 function getAdapter() {
   switch (config.mode) {
     case "cloud":
-      return cloud
+      return require("./adapters/cloud")
     case "http":
-      return http
+      return require("./adapters/http")
     default:
-      return local
+      return require("./adapters/local")
   }
 }
 

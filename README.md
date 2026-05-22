@@ -32,7 +32,9 @@ npm run dev:weapp
 
 ## 数据联动
 
-小程序通过 `miniapp/utils/api/adapters/http.js` 读取后台公开接口：
+当前数据链路是：Web 管理后台维护商品 -> Express/SQLite 保存数据 -> 小程序读取公开接口展示。
+
+小程序通过 `miniapp/utils/catalog.js` 汇总商品，当前使用 `merged` 模式：后台接口商品排在前面，原生小程序内置商品作为兜底继续保留。HTTP 读取和字段转换在 `miniapp/utils/api/adapters/http.js`：
 
 - `GET /api/public/products`
 - `GET /api/public/products/:id`
