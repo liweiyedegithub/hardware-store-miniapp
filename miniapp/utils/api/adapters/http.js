@@ -62,25 +62,41 @@ function normalizeProduct(product) {
 }
 
 function request(path, options = {}) {
-  const { baseURL, timeout } = config.http
+  const { baseURL, baseURLs, timeout } = config.http
+  const urls = (Array.isArray(baseURLs) && baseURLs.length ? baseURLs : [baseURL])
+    .filter(Boolean)
+    .map((url) => joinUrl(url, path))
 
   return new Promise((resolve, reject) => {
-    wx.request({
-      url: joinUrl(baseURL, path),
-      timeout,
-      header: {
-        "Content-Type": "application/json"
-      },
-      ...options,
-      success(res) {
-        if (res.statusCode >= 200 && res.statusCode < 300) {
-          resolve(res.data || {})
-          return
+    function tryRequest(index, lastError) {
+      const url = urls[index]
+      if (!url) {
+        reject(lastError || new Error("没有可用的 API 地址"))
+        return
+      }
+
+      wx.request({
+        url,
+        timeout,
+        header: {
+          "Content-Type": "application/json"
+        },
+        ...options,
+        success(res) {
+          if (res.statusCode >= 200 && res.statusCode < 300) {
+            resolve(res.data || {})
+            return
+          }
+
+          tryRequest(index + 1, new Error(`HTTP ${res.statusCode}`))
+        },
+        fail(error) {
+          tryRequest(index + 1, error)
         }
-        reject(new Error(`HTTP ${res.statusCode}`))
-      },
-      fail: reject
-    })
+      })
+    }
+
+    tryRequest(0)
   })
 }
 

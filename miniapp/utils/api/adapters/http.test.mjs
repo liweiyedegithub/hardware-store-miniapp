@@ -4,6 +4,7 @@ import { createRequire } from 'node:module'
 
 const require = createRequire(import.meta.url)
 const http = require('./http.js')
+const config = require('../config.js')
 
 test('maps public backend products into miniapp product records', async () => {
   const previousWx = globalThis.wx
@@ -70,5 +71,54 @@ test('maps public backend products into miniapp product records', async () => {
     })
   } finally {
     globalThis.wx = previousWx
+  }
+})
+
+test('tries fallback base URLs when the primary local API address fails', async () => {
+  const previousWx = globalThis.wx
+  const previousBaseURLs = config.http.baseURLs
+  const previousBaseURL = config.http.baseURL
+  const requestedUrls = []
+
+  config.http.baseURL = 'http://192.168.0.152:3001/api/public'
+  config.http.baseURLs = [
+    'http://192.168.0.152:3001/api/public',
+    'http://127.0.0.1:3001/api/public'
+  ]
+
+  globalThis.wx = {
+    request(options) {
+      requestedUrls.push(options.url)
+      if (requestedUrls.length === 1) {
+        options.fail({ errMsg: 'request:fail timeout' })
+        return
+      }
+
+      options.success({
+        statusCode: 200,
+        data: {
+          products: [{
+            id: 2,
+            name: '备用地址商品',
+            category_name: '五金工具',
+            price: 9
+          }]
+        }
+      })
+    }
+  }
+
+  try {
+    const products = await http.list()
+
+    assert.deepEqual(requestedUrls, [
+      'http://192.168.0.152:3001/api/public/products',
+      'http://127.0.0.1:3001/api/public/products'
+    ])
+    assert.equal(products[0].name, '备用地址商品')
+  } finally {
+    globalThis.wx = previousWx
+    config.http.baseURL = previousBaseURL
+    config.http.baseURLs = previousBaseURLs
   }
 })

@@ -44,6 +44,11 @@ npm run dev:weapp
 ```js
 mode: "http"
 http.baseURL: "http://192.168.0.152:3001/api/public"
+http.baseURLs: [
+  "http://192.168.0.152:3001/api/public",
+  "http://127.0.0.1:3001/api/public",
+  "http://localhost:3001/api/public"
+]
 http.assetBaseURL: "http://192.168.0.152:3001"
 ```
 

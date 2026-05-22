@@ -13,6 +13,11 @@ module.exports = {
 
   http: {
     baseURL: "http://192.168.0.152:3001/api/public",
+    baseURLs: [
+      "http://192.168.0.152:3001/api/public",
+      "http://127.0.0.1:3001/api/public",
+      "http://localhost:3001/api/public"
+    ],
     assetBaseURL: "http://192.168.0.152:3001",
     timeout: 10000
   }
