@@ -12,8 +12,8 @@ const {
   normalizeProduct
 } = catalog
 
-test('uses loopback ip as the local miniapp API base url', () => {
-  assert.equal(API_BASE_URL, 'http://127.0.0.1:3001')
+test('uses the local network ip as the miniapp API base url', () => {
+  assert.equal(API_BASE_URL, 'http://192.168.0.152:3001')
 })
 
 test('normalizes backend upload paths into absolute image urls', () => {
