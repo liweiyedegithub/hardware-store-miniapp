@@ -10,3 +10,4 @@ admin/node_modules/
 .DS_Store
 .swc
 *.local
+.env
