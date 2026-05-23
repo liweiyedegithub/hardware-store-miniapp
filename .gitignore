@@ -4,6 +4,7 @@ deploy_versions/
 .rn_temp/
 node_modules/
 data/
+backups/
 .cache/
 admin/dist/
 admin/node_modules/

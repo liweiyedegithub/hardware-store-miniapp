@@ -17,7 +17,9 @@
     "test:server": "npm --prefix server test",
     "test:miniapp": "node --test miniapp/utils/api/adapters/http.test.mjs miniapp/utils/catalog.test.mjs",
     "dev:admin": "npm --prefix admin run dev",
-    "build:admin": "npm --prefix admin run build"
+    "build:admin": "npm --prefix admin run build",
+    "backup:data": "node scripts/backup-data.mjs",
+    "restore:data": "node scripts/restore-data.mjs"
   },
   "browserslist": [
     "defaults and fully supports es6-module",
