@@ -180,6 +180,19 @@ export function getProduct(id, publicOnly = false) {
   return withImages(product)
 }
 
+export function findProductByNameModel(name, model = '') {
+  if (!name) return null
+  const product = getDb()
+    .prepare(
+      `
+        ${productSelect}
+        WHERE products.name = ? AND products.model = ?
+      `
+    )
+    .get(name, model || '')
+  return product ? withImages(product) : null
+}
+
 export function createProduct(input) {
   const now = new Date().toISOString()
   const values = {

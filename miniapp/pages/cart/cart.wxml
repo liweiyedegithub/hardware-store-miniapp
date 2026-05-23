@@ -17,24 +17,32 @@
 
   <view class="cart-list" wx:else>
     <view class="cart-item card" wx:for="{{items}}" wx:key="id">
-      <view class="check {{item.checked ? 'checked' : ''}}" data-id="{{item.id}}" bindtap="toggle">{{item.checked ? '✓' : ''}}</view>
-      <view class="item-main" data-id="{{item.id}}" bindtap="goDetail">
-        <view class="item-top">
+      <view class="item-head">
+        <view class="check {{item.checked ? 'checked' : ''}}" data-id="{{item.id}}" bindtap="toggle">{{item.checked ? '✓' : ''}}</view>
+        <view class="item-title" data-id="{{item.id}}" bindtap="goDetail">
           <text class="name">{{item.name}}</text>
-          <text class="price">¥{{item.price}}/{{item.unit}}</text>
+          <text class="meta">{{item.model}} · {{item.material}}</text>
         </view>
-        <text class="meta">{{item.model}} · {{item.material}}</text>
-        <text class="spec">长 {{item.spec.length}}，宽 {{item.spec.width}}，高 {{item.spec.height}}</text>
-        <view class="item-bottom">
-          <view class="qty-row">
-            <button class="qty-btn" data-id="{{item.id}}" data-quantity="{{item.quantity}}" bindtap="decrease">-</button>
-            <text class="qty">{{item.quantity}}</text>
-            <button class="qty-btn" data-id="{{item.id}}" data-quantity="{{item.quantity}}" bindtap="increase">+</button>
-          </view>
-          <text class="subtotal">小计 ¥{{item.subtotal}}</text>
+        <view class="item-price">
+          <text class="price">¥{{item.price}}/{{item.unit}}</text>
+          <text class="remove" data-id="{{item.id}}" bindtap="remove">删除</text>
         </view>
       </view>
-      <text class="remove" data-id="{{item.id}}" bindtap="remove">删除</text>
+
+      <view class="item-main" data-id="{{item.id}}" bindtap="goDetail">
+        <view class="item-top">
+          <text class="spec">长 {{item.spec.length}}，宽 {{item.spec.width}}，高 {{item.spec.height}}</text>
+        </view>
+      </view>
+
+      <view class="item-bottom">
+        <view class="qty-stepper">
+          <button class="qty-btn" data-id="{{item.id}}" data-quantity="{{item.quantity}}" bindtap="decrease">-</button>
+          <text class="qty">{{item.quantity}}</text>
+          <button class="qty-btn" data-id="{{item.id}}" data-quantity="{{item.quantity}}" bindtap="increase">+</button>
+        </view>
+        <text class="subtotal">小计 ¥{{item.subtotal}}</text>
+      </view>
     </view>
   </view>
 

@@ -593,6 +593,37 @@ textarea:focus {
   gap: 14px;
 }
 
+.import-panel {
+  display: grid;
+  gap: 14px;
+  margin-bottom: 18px;
+  border: 1px solid #dce6e2;
+  border-radius: 8px;
+  padding: 16px;
+  background: #fbfcfc;
+}
+
+.import-preview {
+  display: grid;
+  gap: 12px;
+  border: 1px solid #cfe0da;
+  border-radius: 8px;
+  padding: 14px;
+  background: #ffffff;
+}
+
+.import-errors {
+  display: grid;
+  gap: 6px;
+  color: #9f2d20;
+  font-size: 0.9rem;
+}
+
+.import-errors p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
 .image-item {
   display: grid;
   grid-template-columns: 72px minmax(0, 1fr) auto;

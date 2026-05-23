@@ -2,8 +2,12 @@ import React, { useEffect, useMemo, useState } from 'react'
 import {
   API_BASE_URL,
   clearToken,
+  commitProductImport,
   deleteOrder,
   deleteProduct,
+  downloadProductImportTemplate,
+  exportOrders,
+  exportProducts,
   getStoreSettings,
   getMe,
   getProduct,
@@ -16,6 +20,7 @@ import {
   saveProduct,
   saveStoreSettings,
   setToken,
+  previewProductImport,
   updateOrder,
   updateProductRecommended,
   updateProductStatus,
@@ -152,6 +157,8 @@ export default function App() {
   const [productForm, setProductForm] = useState(emptyProductForm)
   const [orders, setOrders] = useState([])
   const [storeForm, setStoreForm] = useState(emptyStoreForm)
+  const [importPreview, setImportPreview] = useState(null)
+  const [importOverwrite, setImportOverwrite] = useState(false)
   const [filters, setFilters] = useState({
     q: '',
     category_id: '',
@@ -313,6 +320,20 @@ export default function App() {
     await refreshOrders(orderFilters)
   }
 
+  async function handleOrderExport() {
+    setBusyAction('orders-export')
+    setError('')
+
+    try {
+      await exportOrders(orderFilters)
+      setNotice('订单 Excel 已开始下载。')
+    } catch (downloadError) {
+      setError(getReadableError(downloadError))
+    } finally {
+      setBusyAction('')
+    }
+  }
+
   async function handleCategorySubmit(event) {
     event.preventDefault()
     setBusyAction('category-save')
@@ -464,6 +485,74 @@ export default function App() {
       ...current,
       images: current.images.filter((_, imageIndex) => imageIndex !== index)
     }))
+  }
+
+  async function handleProductExport() {
+    setBusyAction('products-export')
+    setError('')
+
+    try {
+      await exportProducts()
+      setNotice('商品 Excel 已开始下载。')
+    } catch (downloadError) {
+      setError(getReadableError(downloadError))
+    } finally {
+      setBusyAction('')
+    }
+  }
+
+  async function handleTemplateDownload() {
+    setBusyAction('template-download')
+    setError('')
+
+    try {
+      await downloadProductImportTemplate()
+      setNotice('商品导入模板已开始下载。')
+    } catch (downloadError) {
+      setError(getReadableError(downloadError))
+    } finally {
+      setBusyAction('')
+    }
+  }
+
+  async function handleImportPreview(event) {
+    const file = event.target.files?.[0]
+    if (!file) return
+
+    setBusyAction('products-import-preview')
+    setError('')
+    setNotice('')
+
+    try {
+      const data = await previewProductImport(file)
+      setImportPreview(data)
+      setImportOverwrite(false)
+      event.target.value = ''
+    } catch (importError) {
+      setError(getReadableError(importError))
+    } finally {
+      setBusyAction('')
+    }
+  }
+
+  async function handleImportCommit() {
+    if (!importPreview?.rows?.length) return
+
+    setBusyAction('products-import-commit')
+    setError('')
+    setNotice('')
+
+    try {
+      const data = await commitProductImport(importPreview.rows, importOverwrite)
+      setNotice(`导入完成：新增 ${data.summary.created} 个，修改 ${data.summary.updated} 个，跳过 ${data.summary.skipped} 个。`)
+      setImportPreview(null)
+      setImportOverwrite(false)
+      await refreshCatalog()
+    } catch (importError) {
+      setError(getReadableError(importError))
+    } finally {
+      setBusyAction('')
+    }
   }
 
   async function handleOrderChange(order, changes) {
@@ -621,9 +710,14 @@ export default function App() {
               <p className="eyebrow">Orders</p>
               <h2 id="order-title">订单管理</h2>
             </div>
-            <button className="secondary-button" onClick={() => refreshOrders()} type="button">
-              刷新订单
-            </button>
+            <div className="button-row">
+              <button className="secondary-button" onClick={() => refreshOrders()} type="button">
+                刷新订单
+              </button>
+              <button className="secondary-button" disabled={busyAction === 'orders-export'} onClick={handleOrderExport} type="button">
+                {busyAction === 'orders-export' ? '导出中...' : '导出 Excel'}
+              </button>
+            </div>
           </div>
 
           <form className="filter-bar" onSubmit={handleOrderFilterSubmit}>
@@ -870,9 +964,67 @@ export default function App() {
               <p className="eyebrow">Products</p>
               <h2 id="product-title">商品管理</h2>
             </div>
-            <button className="secondary-button" onClick={() => setProductForm(emptyProductForm)} type="button">
-              新建商品
-            </button>
+            <div className="button-row">
+              <button className="secondary-button" onClick={handleTemplateDownload} type="button">
+                下载模板
+              </button>
+              <button className="secondary-button" disabled={busyAction === 'products-export'} onClick={handleProductExport} type="button">
+                {busyAction === 'products-export' ? '导出中...' : '导出全部商品'}
+              </button>
+              <button className="secondary-button" onClick={() => setProductForm(emptyProductForm)} type="button">
+                新建商品
+              </button>
+            </div>
+          </div>
+
+          <div className="import-panel">
+            <label>
+              <span>导入商品 Excel</span>
+              <input
+                accept=".xlsx"
+                disabled={busyAction === 'products-import-preview'}
+                onChange={handleImportPreview}
+                type="file"
+              />
+            </label>
+            {importPreview ? (
+              <div className="import-preview">
+                <strong>
+                  本次新增 {importPreview.summary.createCount} 个商品，修改 {importPreview.summary.updateCount} 个商品，
+                  错误 {importPreview.summary.errorCount} 行。
+                </strong>
+                <label className="toggle-field">
+                  <input
+                    checked={importOverwrite}
+                    onChange={(event) => setImportOverwrite(event.target.checked)}
+                    type="checkbox"
+                  />
+                  <span>覆盖修改已有商品</span>
+                </label>
+                {importPreview.summary.errorCount ? (
+                  <div className="import-errors">
+                    {importPreview.rows
+                      .filter((row) => row.errors?.length)
+                      .slice(0, 6)
+                      .map((row) => (
+                        <p key={row.rowNumber}>第 {row.rowNumber} 行：{row.errors.join('；')}</p>
+                      ))}
+                  </div>
+                ) : null}
+                <div className="button-row">
+                  <button
+                    disabled={busyAction === 'products-import-commit' || Boolean(importPreview.summary.errorCount)}
+                    onClick={handleImportCommit}
+                    type="button"
+                  >
+                    {busyAction === 'products-import-commit' ? '导入中...' : '确认导入'}
+                  </button>
+                  <button className="secondary-button" onClick={() => setImportPreview(null)} type="button">
+                    取消
+                  </button>
+                </div>
+              </div>
+            ) : null}
           </div>
 
           <form className="filter-bar" onSubmit={handleFilterSubmit}>

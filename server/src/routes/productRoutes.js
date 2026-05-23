@@ -1,8 +1,17 @@
 import { Router } from 'express'
+import multer from 'multer'
 import { requireAuth } from '../auth.js'
+import {
+  createProductTemplateWorkbook,
+  createProductWorkbook,
+  parseProductWorkbook,
+  sendWorkbook,
+  workbookBuffer
+} from '../excel.js'
 import {
   createProduct,
   deleteProduct,
+  findProductByNameModel,
   getProduct,
   listProducts,
   updateProduct,
@@ -17,8 +26,10 @@ import {
   requireString
 } from '../validators.js'
 import { httpError } from '../httpError.js'
+import { listCategories } from '../repositories/categoryRepository.js'
 
 export const productRoutes = Router()
+const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 8 * 1024 * 1024 } })
 
 const stringFields = [
   'unit',
@@ -97,6 +108,156 @@ productRoutes.get('/', (req, res) => {
       status: req.query.status
     })
   })
+})
+
+productRoutes.get('/export', async (_req, res, next) => {
+  try {
+    const buffer = await workbookBuffer(createProductWorkbook(listProducts()))
+    sendWorkbook(res, `products-${new Date().toISOString().slice(0, 10)}.xlsx`, buffer)
+  } catch (error) {
+    next(error)
+  }
+})
+
+productRoutes.get('/import-template', async (_req, res, next) => {
+  try {
+    const buffer = await workbookBuffer(createProductTemplateWorkbook())
+    sendWorkbook(res, 'products-import-template.xlsx', buffer)
+  } catch (error) {
+    next(error)
+  }
+})
+
+function categoryMap() {
+  return new Map(listCategories({ includeInactive: true }).map((category) => [category.name, category]))
+}
+
+function stringValue(value) {
+  return value === undefined || value === null ? '' : String(value).trim()
+}
+
+function importedProductInput(values, categories) {
+  const categoryName = stringValue(values.category_name)
+  const category = categoryName ? categories.get(categoryName) : null
+  const images = stringValue(values.images)
+    .split(/\r?\n|,/)
+    .map((url) => url.trim())
+    .filter(Boolean)
+
+  return {
+    id: stringValue(values.id),
+    name: stringValue(values.name),
+    category_name: categoryName,
+    category_id: category?.id ?? null,
+    price: numberValue(values.price, '价格', 0),
+    unit: stringValue(values.unit) || '件',
+    model: stringValue(values.model),
+    icon_text: stringValue(values.icon_text) || '五',
+    brand_source: stringValue(values.brand_source),
+    material: stringValue(values.material),
+    length: stringValue(values.length),
+    width: stringValue(values.width),
+    height: stringValue(values.height),
+    load_spec: stringValue(values.load_spec),
+    feature_1: stringValue(values.feature_1),
+    feature_2: stringValue(values.feature_2),
+    feature_3: stringValue(values.feature_3),
+    description: stringValue(values.description),
+    status: enumValue(stringValue(values.status), '商品状态', ['on', 'off'], 'on'),
+    is_recommended: boolInt(values.is_recommended, '推荐状态', 0),
+    sort_order: numberValue(values.sort_order, '排序', 0),
+    images
+  }
+}
+
+function analyzeImportRows(rawRows) {
+  const categories = categoryMap()
+  const rows = rawRows.map(({ rowNumber, values }) => {
+    const errors = []
+    let product = null
+    let existing = null
+
+    try {
+      product = importedProductInput(values, categories)
+      if (!product.name) {
+        errors.push('商品名称不能为空')
+      }
+      if (product.category_name && !categories.has(product.category_name)) {
+        errors.push(`分类不存在：${product.category_name}`)
+      }
+      if (product.id) {
+        try {
+          existing = getProduct(Number(product.id))
+        } catch {
+          errors.push(`商品 ID 不存在：${product.id}`)
+        }
+      } else {
+        existing = findProductByNameModel(product.name, product.model)
+      }
+    } catch (error) {
+      errors.push(error.message)
+    }
+
+    return {
+      rowNumber,
+      action: errors.length ? 'error' : existing ? 'update' : 'create',
+      product,
+      existingId: existing?.id || null,
+      errors
+    }
+  })
+
+  return {
+    rows,
+    summary: {
+      createCount: rows.filter((row) => row.action === 'create').length,
+      updateCount: rows.filter((row) => row.action === 'update').length,
+      errorCount: rows.filter((row) => row.action === 'error').length
+    }
+  }
+}
+
+productRoutes.post('/import/preview', upload.single('file'), async (req, res, next) => {
+  try {
+    if (!req.file) {
+      throw httpError(400, 'VALIDATION_ERROR', '请上传 Excel 文件')
+    }
+    res.json(analyzeImportRows(await parseProductWorkbook(req.file.buffer)))
+  } catch (error) {
+    next(error)
+  }
+})
+
+productRoutes.post('/import/commit', (req, res, next) => {
+  try {
+    const rows = Array.isArray(req.body?.rows) ? req.body.rows : []
+    const overwrite = Boolean(req.body?.overwrite)
+    const summary = { created: 0, updated: 0, skipped: 0, errors: 0 }
+
+    for (const row of rows) {
+      if (row.action === 'error' || row.errors?.length) {
+        summary.errors += 1
+        continue
+      }
+
+      if (row.action === 'update') {
+        if (!overwrite) {
+          summary.skipped += 1
+          continue
+        }
+        updateProduct(Number(row.existingId), row.product)
+        summary.updated += 1
+        continue
+      }
+
+      createProduct(row.product)
+      summary.created += 1
+    }
+
+    res.json({ summary })
+  } catch (error) {
+    next(error)
+  }
 })
 
 productRoutes.post('/', (req, res, next) => {

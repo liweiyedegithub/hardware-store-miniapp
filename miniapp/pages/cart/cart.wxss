@@ -71,11 +71,17 @@
 }
 
 .cart-item {
-  position: relative;
-  display: flex;
-  gap: 18rpx;
+  display: grid;
+  gap: 16rpx;
   margin-bottom: 18rpx;
   padding: 22rpx;
+}
+
+.item-head {
+  display: grid;
+  grid-template-columns: 44rpx minmax(0, 1fr) auto;
+  gap: 16rpx;
+  align-items: flex-start;
 }
 
 .check {
@@ -98,30 +104,40 @@
   background: #c25a00;
 }
 
+.item-title,
 .item-main {
-  flex: 1;
   min-width: 0;
-  padding-right: 72rpx;
 }
 
 .item-top {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 14rpx;
+  min-width: 0;
 }
 
 .name {
+  display: block;
   font-size: 30rpx;
   font-weight: 900;
+  line-height: 1.25;
 }
 
-.price,
-.subtotal {
-  flex: none;
+.item-price {
+  display: grid;
+  gap: 8rpx;
+  justify-items: end;
+}
+
+.price {
   color: #a34700;
   font-size: 25rpx;
   font-weight: 900;
+  white-space: nowrap;
+}
+
+.subtotal {
+  color: #a34700;
+  font-size: 25rpx;
+  font-weight: 900;
+  white-space: nowrap;
 }
 
 .meta,
@@ -137,44 +153,53 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-top: 18rpx;
+  gap: 18rpx;
+  padding-top: 14rpx;
+  border-top: 1rpx solid #eee6d8;
 }
 
-.qty-row {
+.qty-stepper {
   display: flex;
   align-items: center;
-  gap: 12rpx;
+  width: 230rpx;
+  height: 64rpx;
+  overflow: hidden;
+  border: 1rpx solid #d9d0c3;
+  border-radius: 14rpx;
+  background: #f9fafb;
 }
 
 .qty-btn {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 56rpx;
-  height: 56rpx;
+  width: 72rpx;
+  height: 64rpx;
   margin: 0;
   padding: 0;
-  border-radius: 12rpx;
+  border-radius: 0;
   background: #2f3437;
   color: #fff;
-  font-size: 30rpx;
+  font-size: 32rpx;
   line-height: 1;
 }
 
+.qty-btn::after {
+  border: 0;
+}
+
 .qty {
-  min-width: 52rpx;
+  flex: 1;
   text-align: center;
   font-size: 28rpx;
   font-weight: 900;
 }
 
 .remove {
-  position: absolute;
-  top: 22rpx;
-  right: 22rpx;
   color: #ef4444;
   font-size: 24rpx;
   font-weight: 800;
+  white-space: nowrap;
 }
 
 .safe-bottom {

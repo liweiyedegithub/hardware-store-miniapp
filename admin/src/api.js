@@ -44,6 +44,30 @@ async function request(path, options = {}) {
   return data
 }
 
+function downloadBlob(blob, filename) {
+  const url = URL.createObjectURL(blob)
+  const anchor = document.createElement('a')
+  anchor.href = url
+  anchor.download = filename
+  document.body.appendChild(anchor)
+  anchor.click()
+  anchor.remove()
+  URL.revokeObjectURL(url)
+}
+
+async function downloadRequest(path, filename) {
+  const token = getToken()
+  const response = await fetch(`${API_BASE_URL}${path}`, {
+    headers: token ? { Authorization: `Bearer ${token}` } : {}
+  })
+
+  if (!response.ok) {
+    throw new Error(`下载失败（${response.status}）`)
+  }
+
+  downloadBlob(await response.blob(), filename)
+}
+
 export async function login(credentials) {
   return request('/auth/login', {
     method: 'POST',
@@ -147,6 +171,34 @@ export async function getStoreSettings() {
 
 export async function saveStoreSettings(store) {
   return jsonRequest('/settings/store', 'PUT', store)
+}
+
+export async function exportOrders(filters = {}) {
+  return downloadRequest(`/orders/export${queryString(filters)}`, `orders-${new Date().toISOString().slice(0, 10)}.xlsx`)
+}
+
+export async function exportProducts() {
+  return downloadRequest('/products/export', `products-${new Date().toISOString().slice(0, 10)}.xlsx`)
+}
+
+export async function downloadProductImportTemplate() {
+  return downloadRequest('/products/import-template', 'products-import-template.xlsx')
+}
+
+export async function previewProductImport(file) {
+  const formData = new FormData()
+  formData.append('file', file)
+  return request('/products/import/preview', {
+    method: 'POST',
+    body: formData
+  })
+}
+
+export async function commitProductImport(rows, overwrite) {
+  return jsonRequest('/products/import/commit', 'POST', {
+    rows,
+    overwrite
+  })
 }
 
 export { API_BASE_URL }

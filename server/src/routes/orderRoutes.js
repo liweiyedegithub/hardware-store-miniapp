@@ -1,5 +1,6 @@
 import { Router } from 'express'
 import { requireAuth } from '../auth.js'
+import { createOrderWorkbook, sendWorkbook, workbookBuffer } from '../excel.js'
 import { createOrder, deleteOrder, getOrder, listOrders, updateOrder } from '../repositories/orderRepository.js'
 import { enumValue, optionalString } from '../validators.js'
 
@@ -23,6 +24,19 @@ orderRoutes.get('/', (req, res) => {
       status: req.query.status
     })
   })
+})
+
+orderRoutes.get('/export', async (req, res, next) => {
+  try {
+    const orders = listOrders({
+      q: req.query.q,
+      status: req.query.status
+    })
+    const buffer = await workbookBuffer(createOrderWorkbook(orders))
+    sendWorkbook(res, `orders-${new Date().toISOString().slice(0, 10)}.xlsx`, buffer)
+  } catch (error) {
+    next(error)
+  }
 })
 
 orderRoutes.get('/:id', (req, res, next) => {
