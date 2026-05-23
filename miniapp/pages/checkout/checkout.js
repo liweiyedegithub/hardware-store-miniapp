@@ -1,6 +1,6 @@
 const { readCart, writeCart, removeItem } = require("../../data/cart")
 const { listCatalog } = require("../../utils/catalog")
-const { createOrder, getStoreInfo, getSavedContact } = require("../../data/order")
+const { createOrder, getStoreInfo, getSavedContact, loadStoreInfo } = require("../../data/order")
 
 function composeCart() {
   const raw = readCart()
@@ -37,6 +37,7 @@ Page({
       store: getStoreInfo(),
       contact: getSavedContact()
     })
+    loadStoreInfo().then((store) => this.setData({ store }))
   },
 
   onShow() {
@@ -94,7 +95,7 @@ Page({
       const store = this.data.store
       wx.showModal({
         title: "已下单",
-        content: `已下单，请到店内提货。\n地址：${store.address}\n电话：${store.phone}`,
+        content: `${store.pickupNotice || "已下单，请到店内提货。"}\n地址：${store.address}\n电话：${store.phone}`,
         showCancel: false,
         confirmText: "查看订单",
         success() {

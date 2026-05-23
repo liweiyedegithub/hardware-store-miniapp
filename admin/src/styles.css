@@ -407,6 +407,7 @@ textarea:focus {
 
 .compact-list,
 .product-list-panel,
+.order-list-panel,
 .image-list {
   display: grid;
   gap: 12px;
@@ -414,6 +415,7 @@ textarea:focus {
 
 .category-item,
 .product-card,
+.order-card,
 .image-item {
   min-width: 0;
   border: 1px solid #dce6e2;
@@ -517,6 +519,66 @@ textarea:focus {
   color: #176b5b;
 }
 
+.order-card {
+  display: grid;
+  gap: 14px;
+  padding: 16px;
+}
+
+.order-summary,
+.order-item-row,
+.order-controls {
+  display: grid;
+  gap: 12px;
+  align-items: center;
+}
+
+.order-summary {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.order-summary h3,
+.order-summary span {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.order-summary span {
+  color: #637277;
+}
+
+.order-summary strong {
+  color: #176b5b;
+  font-size: 1.2rem;
+}
+
+.order-items {
+  display: grid;
+  gap: 8px;
+  padding: 10px 0;
+  border-top: 1px solid #edf2f0;
+  border-bottom: 1px solid #edf2f0;
+}
+
+.order-item-row {
+  grid-template-columns: minmax(0, 1fr) minmax(80px, 0.5fr) 56px 90px;
+  color: #4f5f65;
+  font-size: 0.92rem;
+}
+
+.order-item-row span:first-child {
+  color: #172026;
+  font-weight: 800;
+}
+
+.order-controls {
+  grid-template-columns: 160px minmax(0, 1fr) auto;
+}
+
+.store-form {
+  max-width: 920px;
+}
+
 .meta-row,
 .row-actions {
   flex-wrap: wrap;
@@ -571,6 +633,9 @@ textarea:focus {
   .filter-bar,
   .field-grid,
   .form-row,
+  .order-summary,
+  .order-item-row,
+  .order-controls,
   .product-form .form-row:first-of-type,
   .product-form .form-row:nth-of-type(2) {
     grid-template-columns: 1fr;

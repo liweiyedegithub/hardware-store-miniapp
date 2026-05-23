@@ -1,3 +1,4 @@
+const { loadStoreInfo } = require("../../data/order")
 const app = getApp()
 
 Page({
@@ -10,12 +11,11 @@ Page({
   },
 
   onLoad() {
-    this.setData({
-      shopName: app.globalData.shopName,
-      phone: app.globalData.phone,
-      wechat: app.globalData.wechat,
-      address: app.globalData.address || "五金机电市场 A 区 18 号"
-    })
+    loadStoreInfo().then((store) => this.setData(store))
+  },
+
+  onShow() {
+    loadStoreInfo().then((store) => this.setData(store))
   },
 
   copyWechat() {

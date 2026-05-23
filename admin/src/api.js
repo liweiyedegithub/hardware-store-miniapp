@@ -127,4 +127,26 @@ export async function uploadImage(file, productId) {
   })
 }
 
+export async function listOrders(filters = {}) {
+  return request(`/orders${queryString(filters)}`)
+}
+
+export async function updateOrder(id, payload) {
+  return jsonRequest(`/orders/${id}`, 'PATCH', payload)
+}
+
+export async function deleteOrder(id) {
+  return request(`/orders/${id}`, {
+    method: 'DELETE'
+  })
+}
+
+export async function getStoreSettings() {
+  return request('/settings/store')
+}
+
+export async function saveStoreSettings(store) {
+  return jsonRequest('/settings/store', 'PUT', store)
+}
+
 export { API_BASE_URL }

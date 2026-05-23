@@ -5,6 +5,8 @@ import { authRoutes } from './routes/authRoutes.js'
 import { categoryRoutes } from './routes/categoryRoutes.js'
 import { productRoutes } from './routes/productRoutes.js'
 import { publicRoutes } from './routes/publicRoutes.js'
+import { orderRoutes } from './routes/orderRoutes.js'
+import { settingsRoutes } from './routes/settingsRoutes.js'
 import { uploadRoutes } from './routes/uploadRoutes.js'
 import { config } from './config.js'
 
@@ -26,6 +28,8 @@ export function createApp() {
   app.use('/api/auth', authRoutes)
   app.use('/api/categories', categoryRoutes)
   app.use('/api/products', productRoutes)
+  app.use('/api/orders', orderRoutes)
+  app.use('/api/settings', settingsRoutes)
   app.use('/api/uploads', uploadRoutes)
   app.use('/api/public', publicRoutes)
 

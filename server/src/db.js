@@ -87,6 +87,42 @@ function migrate(database) {
       error_summary TEXT NOT NULL DEFAULT '',
       created_at TEXT NOT NULL
     );
+
+    CREATE TABLE IF NOT EXISTS orders (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      contact_name TEXT NOT NULL DEFAULT '',
+      contact_phone TEXT NOT NULL DEFAULT '',
+      total REAL NOT NULL DEFAULT 0,
+      count INTEGER NOT NULL DEFAULT 0,
+      status TEXT NOT NULL DEFAULT 'new',
+      admin_note TEXT NOT NULL DEFAULT '',
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS order_items (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      order_id INTEGER NOT NULL,
+      product_ref TEXT NOT NULL DEFAULT '',
+      name TEXT NOT NULL,
+      model TEXT NOT NULL DEFAULT '',
+      price REAL NOT NULL DEFAULT 0,
+      unit TEXT NOT NULL DEFAULT '件',
+      quantity INTEGER NOT NULL DEFAULT 1,
+      subtotal REAL NOT NULL DEFAULT 0,
+      sort_order INTEGER NOT NULL DEFAULT 0,
+      FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE
+    );
+
+    CREATE TABLE IF NOT EXISTS store_settings (
+      id INTEGER PRIMARY KEY CHECK (id = 1),
+      shop_name TEXT NOT NULL DEFAULT '老王起重',
+      phone TEXT NOT NULL DEFAULT '13800000000',
+      wechat TEXT NOT NULL DEFAULT 'laowang-qizhong',
+      address TEXT NOT NULL DEFAULT '五金机电市场 A 区 18 号',
+      pickup_notice TEXT NOT NULL DEFAULT '已下单，请到店内提货。',
+      updated_at TEXT NOT NULL
+    );
   `)
 
   const now = new Date().toISOString()
@@ -107,5 +143,15 @@ function migrate(database) {
     ;['起重吊装', '索具配件', '五金工具', '工业耗材'].forEach((name, index) => {
       insert.run(name, index + 1, now, now)
     })
+  }
+
+  const storeSettingsCount = database.prepare('SELECT COUNT(*) AS count FROM store_settings').get().count
+  if (storeSettingsCount === 0) {
+    database.prepare(`
+      INSERT INTO store_settings (
+        id, shop_name, phone, wechat, address, pickup_notice, updated_at
+      )
+      VALUES (1, '老王起重', '13800000000', 'laowang-qizhong', '五金机电市场 A 区 18 号', '已下单，请到店内提货。', ?)
+    `).run(now)
   }
 }

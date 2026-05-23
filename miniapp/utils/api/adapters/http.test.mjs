@@ -122,3 +122,96 @@ test('tries fallback base URLs when the primary local API address fails', async 
     config.http.baseURLs = previousBaseURLs
   }
 })
+
+test('creates orders and reads store settings from the public backend', async () => {
+  const previousWx = globalThis.wx
+  const calls = []
+
+  globalThis.wx = {
+    request(options) {
+      calls.push({
+        url: options.url,
+        method: options.method || 'GET',
+        data: options.data
+      })
+
+      if (options.url.endsWith('/orders')) {
+        options.success({
+          statusCode: 201,
+          data: {
+            order: {
+              id: 9,
+              _id: '9',
+              status: 'new',
+              items: options.data.items,
+              total: options.data.total,
+              count: options.data.count,
+              contact: options.data.contact,
+              createdAt: 1779500000000
+            }
+          }
+        })
+        return
+      }
+
+      if (options.url.endsWith('/store')) {
+        options.success({
+          statusCode: 200,
+          data: {
+            store: {
+              shopName: '老王起重旗舰店',
+              phone: '13900001111',
+              wechat: 'laowang-shop',
+              address: '五金机电市场 B 区 8 号',
+              pickupNotice: '下单后请等待店主确认库存。'
+            }
+          }
+        })
+        return
+      }
+
+      if (options.url.endsWith('/orders?q=13812345678')) {
+        options.success({
+          statusCode: 200,
+          data: {
+            orders: [{
+              id: 9,
+              _id: '9',
+              status: 'new',
+              items: [{ id: 'p1', name: '测试商品', quantity: 1 }],
+              total: 18,
+              count: 1,
+              contact: { name: '李老板', phone: '13812345678' },
+              createdAt: 1779500000000
+            }]
+          }
+        })
+        return
+      }
+
+      options.fail({ errMsg: 'unexpected request' })
+    }
+  }
+
+  try {
+    const order = await http.createOrder({
+      items: [{ id: 'p1', name: '测试商品', quantity: 1 }],
+      total: 18,
+      count: 1,
+      contact: { name: '李老板', phone: '13812345678' }
+    })
+    const store = await http.getStore()
+    const orders = await http.listOrders({ phone: '13812345678' })
+
+    assert.equal(order._id, '9')
+    assert.equal(order.status, 'new')
+    assert.equal(store.shopName, '老王起重旗舰店')
+    assert.equal(orders[0].contact.phone, '13812345678')
+    assert.equal(calls[0].method, 'POST')
+    assert.equal(calls[0].url, 'http://192.168.0.152:3001/api/public/orders')
+    assert.equal(calls[1].url, 'http://192.168.0.152:3001/api/public/store')
+    assert.equal(calls[2].url, 'http://192.168.0.152:3001/api/public/orders?q=13812345678')
+  } finally {
+    globalThis.wx = previousWx
+  }
+})

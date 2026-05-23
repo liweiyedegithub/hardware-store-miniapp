@@ -2,16 +2,21 @@ import React, { useEffect, useMemo, useState } from 'react'
 import {
   API_BASE_URL,
   clearToken,
+  deleteOrder,
   deleteProduct,
+  getStoreSettings,
   getMe,
   getProduct,
   getToken,
   listCategories,
+  listOrders,
   listProducts,
   login,
   saveCategory,
   saveProduct,
+  saveStoreSettings,
   setToken,
+  updateOrder,
   updateProductRecommended,
   updateProductStatus,
   uploadImage
@@ -62,6 +67,21 @@ const productTextFields = [
   ['feature_2', '卖点 2'],
   ['feature_3', '卖点 3']
 ]
+
+const emptyStoreForm = {
+  shopName: '老王起重',
+  phone: '13800000000',
+  wechat: 'laowang-qizhong',
+  address: '五金机电市场 A 区 18 号',
+  pickupNotice: '已下单，请到店内提货。'
+}
+
+const orderStatusLabels = {
+  new: '新订单',
+  confirmed: '已确认',
+  completed: '已完成',
+  cancelled: '已取消'
+}
 
 function getReadableError(error) {
   return error instanceof Error ? error.message : '操作失败，请稍后重试。'
@@ -120,6 +140,8 @@ export default function App() {
   const [password, setPassword] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [isLoadingCatalog, setIsLoadingCatalog] = useState(false)
+  const [isLoadingOrders, setIsLoadingOrders] = useState(false)
+  const [isLoadingStore, setIsLoadingStore] = useState(false)
   const [busyAction, setBusyAction] = useState('')
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
@@ -128,9 +150,15 @@ export default function App() {
   const [products, setProducts] = useState([])
   const [categoryForm, setCategoryForm] = useState(emptyCategoryForm)
   const [productForm, setProductForm] = useState(emptyProductForm)
+  const [orders, setOrders] = useState([])
+  const [storeForm, setStoreForm] = useState(emptyStoreForm)
   const [filters, setFilters] = useState({
     q: '',
     category_id: '',
+    status: ''
+  })
+  const [orderFilters, setOrderFilters] = useState({
+    q: '',
     status: ''
   })
 
@@ -172,6 +200,8 @@ export default function App() {
   useEffect(() => {
     if (token && admin) {
       refreshCatalog()
+      refreshOrders()
+      refreshStore()
     }
   }, [token, admin])
 
@@ -190,6 +220,37 @@ export default function App() {
       setError(getReadableError(loadError))
     } finally {
       setIsLoadingCatalog(false)
+    }
+  }
+
+  async function refreshOrders(nextFilters = orderFilters) {
+    setIsLoadingOrders(true)
+    setError('')
+
+    try {
+      const data = await listOrders(nextFilters)
+      setOrders(data?.orders || [])
+    } catch (loadError) {
+      setError(getReadableError(loadError))
+    } finally {
+      setIsLoadingOrders(false)
+    }
+  }
+
+  async function refreshStore() {
+    setIsLoadingStore(true)
+    setError('')
+
+    try {
+      const data = await getStoreSettings()
+      setStoreForm({
+        ...emptyStoreForm,
+        ...(data?.store || {})
+      })
+    } catch (loadError) {
+      setError(getReadableError(loadError))
+    } finally {
+      setIsLoadingStore(false)
     }
   }
 
@@ -223,6 +284,7 @@ export default function App() {
     setAdmin(null)
     setCategories([])
     setProducts([])
+    setOrders([])
     setError('')
     setNotice('')
   }
@@ -234,9 +296,21 @@ export default function App() {
     }))
   }
 
+  function updateOrderFilter(field, value) {
+    setOrderFilters((current) => ({
+      ...current,
+      [field]: value
+    }))
+  }
+
   async function handleFilterSubmit(event) {
     event.preventDefault()
     await refreshCatalog(filters)
+  }
+
+  async function handleOrderFilterSubmit(event) {
+    event.preventDefault()
+    await refreshOrders(orderFilters)
   }
 
   async function handleCategorySubmit(event) {
@@ -392,6 +466,65 @@ export default function App() {
     }))
   }
 
+  async function handleOrderChange(order, changes) {
+    setBusyAction(`order-${order.id}`)
+    setError('')
+    setNotice('')
+
+    try {
+      const data = await updateOrder(order.id, {
+        status: changes.status ?? order.status,
+        admin_note: changes.admin_note ?? order.admin_note ?? ''
+      })
+      setOrders((current) => current.map((item) => (item.id === order.id ? data.order : item)))
+      setNotice('订单已更新。')
+    } catch (saveError) {
+      setError(getReadableError(saveError))
+    } finally {
+      setBusyAction('')
+    }
+  }
+
+  async function handleDeleteOrder(order) {
+    if (!window.confirm(`确认删除订单 #${order.id}？`)) {
+      return
+    }
+
+    setBusyAction(`order-delete-${order.id}`)
+    setError('')
+    setNotice('')
+
+    try {
+      await deleteOrder(order.id)
+      setOrders((current) => current.filter((item) => item.id !== order.id))
+      setNotice('订单已删除。')
+    } catch (deleteError) {
+      setError(getReadableError(deleteError))
+    } finally {
+      setBusyAction('')
+    }
+  }
+
+  async function handleStoreSubmit(event) {
+    event.preventDefault()
+    setBusyAction('store-save')
+    setError('')
+    setNotice('')
+
+    try {
+      const data = await saveStoreSettings(storeForm)
+      setStoreForm({
+        ...emptyStoreForm,
+        ...(data?.store || {})
+      })
+      setNotice('联系主页设置已保存。')
+    } catch (saveError) {
+      setError(getReadableError(saveError))
+    } finally {
+      setBusyAction('')
+    }
+  }
+
   if (!token) {
     return (
       <main className="login-page">
@@ -453,6 +586,12 @@ export default function App() {
           <a className="nav-item active" href="#products">
             商品管理
           </a>
+          <a className="nav-item" href="#orders">
+            订单管理
+          </a>
+          <a className="nav-item" href="#store">
+            联系设置
+          </a>
           <a className="nav-item" href="#categories">
             分类管理
           </a>
@@ -463,7 +602,7 @@ export default function App() {
         <header className="topbar">
           <div>
             <p className="eyebrow">Dashboard</p>
-            <h1>商品与分类管理</h1>
+            <h1>商品、订单与联系设置</h1>
           </div>
           <div className="account-area">
             <span>{admin?.username || '管理员'}</span>
@@ -475,6 +614,172 @@ export default function App() {
 
         {error ? <p className="error-message inline-message">{error}</p> : null}
         {notice ? <p className="success-message inline-message">{notice}</p> : null}
+
+        <section className="workspace" id="orders" aria-labelledby="order-title">
+          <div className="section-heading">
+            <div>
+              <p className="eyebrow">Orders</p>
+              <h2 id="order-title">订单管理</h2>
+            </div>
+            <button className="secondary-button" onClick={() => refreshOrders()} type="button">
+              刷新订单
+            </button>
+          </div>
+
+          <form className="filter-bar" onSubmit={handleOrderFilterSubmit}>
+            <label>
+              <span>搜索</span>
+              <input
+                onChange={(event) => updateOrderFilter('q', event.target.value)}
+                placeholder="联系人、电话、商品"
+                type="search"
+                value={orderFilters.q}
+              />
+            </label>
+            <label>
+              <span>状态</span>
+              <select onChange={(event) => updateOrderFilter('status', event.target.value)} value={orderFilters.status}>
+                <option value="">全部状态</option>
+                {Object.entries(orderStatusLabels).map(([value, label]) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <button disabled={isLoadingOrders} type="submit">
+              {isLoadingOrders ? '加载中...' : '筛选订单'}
+            </button>
+          </form>
+
+          <div className="data-panel order-list-panel">
+            {orders.map((order) => (
+              <article className="order-card" key={order.id}>
+                <div className="order-summary">
+                  <div>
+                    <p className="eyebrow">订单 #{order.id}</p>
+                    <h3>{order.contact?.name || '未留姓名'} · {order.contact?.phone || '未留电话'}</h3>
+                    <span>{new Date(order.createdAt || order.created_at).toLocaleString()}</span>
+                  </div>
+                  <strong>¥{Number(order.total || 0).toFixed(2)}</strong>
+                </div>
+
+                <div className="order-items">
+                  {(order.items || []).map((item) => (
+                    <div className="order-item-row" key={`${order.id}-${item.id}-${item.name}`}>
+                      <span>{item.name}</span>
+                      <span>{item.model || item.unit}</span>
+                      <span>x{item.quantity}</span>
+                      <strong>¥{Number(item.subtotal || 0).toFixed(2)}</strong>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="order-controls">
+                  <label>
+                    <span>状态</span>
+                    <select
+                      disabled={busyAction === `order-${order.id}`}
+                      onChange={(event) => handleOrderChange(order, { status: event.target.value })}
+                      value={order.status}
+                    >
+                      {Object.entries(orderStatusLabels).map(([value, label]) => (
+                        <option key={value} value={value}>
+                          {label}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label>
+                    <span>备注</span>
+                    <input
+                      onBlur={(event) => handleOrderChange(order, { admin_note: event.target.value })}
+                      placeholder="内部备注"
+                      type="text"
+                      defaultValue={order.admin_note || ''}
+                    />
+                  </label>
+                  <button
+                    className="danger-button compact-button"
+                    disabled={busyAction === `order-delete-${order.id}`}
+                    onClick={() => handleDeleteOrder(order)}
+                    type="button"
+                  >
+                    删除
+                  </button>
+                </div>
+              </article>
+            ))}
+            {!orders.length && !isLoadingOrders ? <p className="empty-state">暂无订单。</p> : null}
+          </div>
+        </section>
+
+        <section className="workspace" id="store" aria-labelledby="store-title">
+          <div className="section-heading">
+            <div>
+              <p className="eyebrow">Contact</p>
+              <h2 id="store-title">联系主页设置</h2>
+            </div>
+            <button className="secondary-button" onClick={refreshStore} type="button">
+              {isLoadingStore ? '加载中...' : '重新读取'}
+            </button>
+          </div>
+
+          <form className="panel-form store-form" onSubmit={handleStoreSubmit}>
+            <div className="form-row">
+              <label>
+                <span>店铺名称</span>
+                <input
+                  onChange={(event) => setStoreForm({ ...storeForm, shopName: event.target.value })}
+                  required
+                  type="text"
+                  value={storeForm.shopName}
+                />
+              </label>
+              <label>
+                <span>联系电话</span>
+                <input
+                  onChange={(event) => setStoreForm({ ...storeForm, phone: event.target.value })}
+                  required
+                  type="text"
+                  value={storeForm.phone}
+                />
+              </label>
+            </div>
+            <div className="form-row">
+              <label>
+                <span>微信号</span>
+                <input
+                  onChange={(event) => setStoreForm({ ...storeForm, wechat: event.target.value })}
+                  type="text"
+                  value={storeForm.wechat}
+                />
+              </label>
+              <label>
+                <span>店铺地址</span>
+                <input
+                  onChange={(event) => setStoreForm({ ...storeForm, address: event.target.value })}
+                  required
+                  type="text"
+                  value={storeForm.address}
+                />
+              </label>
+            </div>
+            <label>
+              <span>下单提示</span>
+              <textarea
+                onChange={(event) => setStoreForm({ ...storeForm, pickupNotice: event.target.value })}
+                rows="3"
+                value={storeForm.pickupNotice}
+              />
+            </label>
+            <div className="button-row">
+              <button disabled={busyAction === 'store-save'} type="submit">
+                {busyAction === 'store-save' ? '保存中...' : '保存联系设置'}
+              </button>
+            </div>
+          </form>
+        </section>
 
         <section className="workspace" id="categories" aria-labelledby="category-title">
           <div className="section-heading">

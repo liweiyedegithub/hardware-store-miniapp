@@ -72,6 +72,16 @@ function listOrders() {
     .then((res) => res.data)
 }
 
+function getStore() {
+  return Promise.resolve({
+    shopName: app.globalData.shopName,
+    phone: app.globalData.phone,
+    wechat: app.globalData.wechat,
+    address: app.globalData.address,
+    pickupNotice: "已下单，请到店内提货。"
+  })
+}
+
 module.exports = {
   list,
   get,
@@ -80,5 +90,6 @@ module.exports = {
   remove,
   uploadImage,
   createOrder,
-  listOrders
+  listOrders,
+  getStore
 }

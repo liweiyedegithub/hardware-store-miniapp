@@ -125,6 +125,23 @@ function readonlyWrite() {
   return Promise.reject(new Error("请在 Web 管理后台维护商品"))
 }
 
+function createOrder(order) {
+  return request("/orders", {
+    method: "POST",
+    data: order
+  }).then((data) => data.order || {})
+}
+
+function listOrders(filters = {}) {
+  const q = filters.phone || filters.q
+  const query = q ? `?q=${encodeURIComponent(q)}` : ""
+  return request(`/orders${query}`).then((data) => data.orders || [])
+}
+
+function getStore() {
+  return request("/store").then((data) => data.store || {})
+}
+
 module.exports = {
   list,
   get,
@@ -132,6 +149,7 @@ module.exports = {
   update: readonlyWrite,
   remove: readonlyWrite,
   uploadImage: readonlyWrite,
-  createOrder: readonlyWrite,
-  listOrders: () => Promise.resolve([])
+  createOrder,
+  listOrders,
+  getStore
 }

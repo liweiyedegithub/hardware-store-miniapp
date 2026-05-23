@@ -49,8 +49,12 @@ function createOrder(order) {
   return getAdapter().createOrder(order)
 }
 
-function listOrders() {
-  return getAdapter().listOrders()
+function listOrders(filters) {
+  return getAdapter().listOrders(filters)
+}
+
+function getStore() {
+  return getAdapter().getStore()
 }
 
 module.exports = {
@@ -61,5 +65,6 @@ module.exports = {
   deleteProduct,
   uploadImage,
   createOrder,
-  listOrders
+  listOrders,
+  getStore
 }

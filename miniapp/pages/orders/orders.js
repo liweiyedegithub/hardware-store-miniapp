@@ -1,4 +1,4 @@
-const { listOrders, getStoreInfo } = require("../../data/order")
+const { listOrders, getStoreInfo, loadStoreInfo } = require("../../data/order")
 
 function formatTime(ts) {
   const d = new Date(ts)
@@ -15,6 +15,7 @@ Page({
 
   onLoad() {
     this.setData({ store: getStoreInfo() })
+    loadStoreInfo().then((store) => this.setData({ store }))
   },
 
   onShow() {
